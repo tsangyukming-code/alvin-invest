@@ -75,453 +75,507 @@
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen overflow-x-hidden">
-  <div class="max-w-7xl mx-auto px-3 sm:px-4 pt-4 sm:pt-8 page-shell">
-    
-    <!-- 通知橫幅 -->
-    <div id="errorBanner" class="hidden mb-6 p-4 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-sm font-medium"></div>
-    <div id="successBanner" class="hidden mb-6 p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 text-sm font-medium flex items-center justify-between shadow-sm">
-      <span id="successText"></span>
-      <button onclick="document.getElementById('successBanner').classList.add('hidden')" class="text-emerald-500 hover:text-emerald-700 font-bold ml-4 text-base">&times;</button>
-    </div>
 
-    <!-- 頁頭控制區 -->
-    <header class="flex flex-col md:flex-row md:items-center justify-between pb-4 md:pb-6 border-b border-slate-200 gap-3 md:gap-4">
-      <div class="min-w-0 flex-1">
-        <h1 class="text-xl md:text-3xl font-black text-slate-900 tracking-tight truncate">
-          <span class="md:hidden">資產儀表板</span>
-          <span class="hidden md:inline">個人資產管理儀表板</span>
-        </h1>
-        <p class="text-xs md:text-sm text-slate-500 mt-1 hidden sm:block">資產總括熱力圖 • GOOGLEFINANCE 動態匯率 • 互動式資料夾選取</p>
-      </div>
-      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-        <span id="updateTime" class="text-[11px] md:text-xs text-slate-500 bg-white border border-slate-200 px-2.5 md:px-3 py-1.5 rounded-lg shadow-sm">載入中...</span>
-
-        <!-- Desktop: 匯出 + 新增 + 重新整理 -->
-        <div class="hidden md:inline-flex rounded-lg shadow-sm" role="group">
-          <button onclick="openExportModal('yahoo')" title="匯出 Yahoo Finance 格式 CSV" class="cursor-pointer px-3 py-1.5 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-l-lg border-r border-purple-500 transition flex items-center gap-1">
-            <span>🟣 Yahoo Finance</span>
-          </button>
-          <button onclick="openExportModal('google')" title="匯出 Google Finance 格式 CSV" class="cursor-pointer px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-r-lg transition flex items-center gap-1">
-            <span>🔵 Google Finance</span>
-          </button>
+  <!-- PIN 驗證閘（未解鎖前隱藏主儀表板，不顯示任何資產數據） -->
+  <div id="pinGate" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-100 via-slate-50 to-indigo-50 px-4 py-8">
+    <div class="w-full max-w-sm bg-white rounded-3xl shadow-xl border border-slate-200/80 p-6 sm:p-8">
+      <div class="text-center">
+        <div class="mx-auto w-14 h-14 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-3xl shadow-sm">
+          🔐
         </div>
+        <h1 class="mt-4 text-xl font-black text-slate-900 tracking-tight">個人資產管理儀表板</h1>
+        <p class="mt-1.5 text-xs sm:text-sm text-slate-500">請輸入伺服器端驗證 PIN 碼以解鎖</p>
+      </div>
 
-        <button onclick="openModal('create')" class="hidden md:inline-flex cursor-pointer px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-lg shadow transition items-center gap-1 tap-target">
-          <span>➕ 新增交易</span>
-        </button>
-        <button onclick="loadData()" class="hidden md:inline-flex cursor-pointer px-4 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg shadow transition items-center tap-target">
-          重新整理
-        </button>
+      <div id="pinStatusNote" class="hidden mt-4 p-3 rounded-xl bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs font-semibold text-center">
+        正在驗證登入狀態...
+      </div>
 
-        <!-- Mobile: ⋯ 更多 -->
-        <div class="relative md:hidden">
-          <button type="button" id="moreMenuBtn" onclick="toggleMoreMenu(event)" class="cursor-pointer tap-target inline-flex items-center justify-center px-3 py-2 bg-white border border-slate-200 rounded-lg shadow-sm text-slate-700 text-sm font-bold" aria-expanded="false" aria-haspopup="true">
-            ⋯ 更多
-          </button>
-          <div id="moreMenuPanel" class="absolute right-0 mt-2 w-56 bg-white border border-slate-200 rounded-xl shadow-xl z-40 overflow-hidden">
-            <button type="button" onclick="openExportModal('yahoo'); closeMoreMenu();" class="cursor-pointer w-full text-left px-4 py-3 text-sm font-semibold text-slate-800 hover:bg-purple-50 border-b border-slate-100 tap-target">🟣 匯出 Yahoo Finance</button>
-            <button type="button" onclick="openExportModal('google'); closeMoreMenu();" class="cursor-pointer w-full text-left px-4 py-3 text-sm font-semibold text-slate-800 hover:bg-blue-50 border-b border-slate-100 tap-target">🔵 匯出 Google Finance</button>
-            <button type="button" onclick="loadData(); closeMoreMenu();" class="cursor-pointer w-full text-left px-4 py-3 text-sm font-semibold text-slate-800 hover:bg-indigo-50 tap-target">🔄 重新整理</button>
-          </div>
-        </div>
-      </div>
-    </header>
+      <div id="pinErrorBox" class="hidden mt-4 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs sm:text-sm font-semibold leading-relaxed"></div>
 
-    <!-- 總覽 KPI 指標卡片 -->
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5 mt-4 md:mt-6">
-      <div class="bg-white p-3 md:p-5 rounded-2xl border border-slate-200 shadow-sm">
-        <span class="text-[10px] md:text-xs font-semibold text-slate-400 uppercase tracking-wider">總資產淨值 (HKD)</span>
-        <div id="grandTotal" class="text-lg md:text-2xl font-black text-slate-900 mt-1.5 md:mt-2 break-all">HK$ --</div>
-      </div>
-      <div class="bg-white p-3 md:p-5 rounded-2xl border border-slate-200 shadow-sm">
-        <span class="text-xs font-semibold text-blue-600 uppercase tracking-wider">股票 & 加密資產</span>
-        <div id="investTotal" class="text-base md:text-xl font-bold text-slate-800 mt-1.5 md:mt-2 break-all">HK$ --</div>
-      </div>
-      <div class="bg-white p-3 md:p-5 rounded-2xl border border-slate-200 shadow-sm">
-        <span class="text-xs font-semibold text-emerald-600 uppercase tracking-wider">活期、定期 & 基金</span>
-        <div id="cashFundTotal" class="text-base md:text-xl font-bold text-slate-800 mt-1.5 md:mt-2 break-all">HK$ --</div>
-      </div>
-      <div class="bg-white p-3 md:p-5 rounded-2xl border border-slate-200 shadow-sm">
-        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">投資未實現盈虧</span>
-        <div id="unrealizedPL" class="text-base md:text-xl font-bold text-slate-800 mt-1.5 md:mt-2 break-all">HK$ --</div>
-        <div id="returnRate" class="text-xs text-slate-500 mt-0.5">總回報: --</div>
-      </div>
-    </section>
-
-    <!-- FINVIZ 風格等比 Treemap Heatmap -->
-    <section class="mt-5 md:mt-8 bg-white p-3 md:p-6 rounded-2xl border border-slate-200 shadow-sm">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-3">
+      <form id="pinForm" onsubmit="submitPin(event)" class="mt-6 space-y-4">
         <div>
-          <div class="flex items-center gap-2">
-            <h2 class="text-sm md:text-lg font-black text-slate-900">🔥 持倉熱力圖 <span class="hidden sm:inline">(Portfolio Treemap)</span></h2>
-            <span class="text-xs px-2 py-0.5 bg-indigo-50 text-indigo-700 font-semibold rounded-full">已按標的總括合併</span>
-          </div>
-          <p class="text-xs text-slate-400 mt-0.5">格仔面積嚴格代表其佔總資產價值比例，顏色映射未實現回報率</p>
+          <label for="pinInput" class="block text-xs font-bold text-slate-600 mb-1.5">PIN 碼</label>
+          <input
+            type="password"
+            id="pinInput"
+            inputmode="numeric"
+            autocomplete="off"
+            required
+            placeholder="請輸入 PIN 碼"
+            class="form-control w-full border border-slate-300 rounded-xl px-4 py-3 text-center tracking-[0.35em] font-mono text-lg bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition"
+          >
         </div>
-        <div class="flex items-center gap-2 text-xs">
-          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-600 inline-block"></span> ≥+15%</span>
-          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> +5~15%</span>
-          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-400 inline-block"></span> >0%</span>
-          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-slate-400 inline-block"></span> 0% (存款)</span>
-          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-rose-400 inline-block"></span> <0%</span>
-          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-rose-600 inline-block"></span> ≤-10%</span>
-        </div>
-      </div>
 
-      <div class="relative w-full bg-slate-100 rounded-xl mt-3 md:mt-4 overflow-hidden shadow-inner" id="treemapContainer">
-        <div class="flex items-center justify-center h-full text-slate-400 text-sm">正在計算幾何切割面積...</div>
-      </div>
-    </section>
-
-    <!-- 歷史走勢與類別圓餅圖 -->
-    <section class="mt-5 md:mt-8 grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
-      <div class="lg:col-span-2 bg-white p-3 md:p-6 rounded-2xl border border-slate-200 shadow-sm">
-        <h2 class="text-base font-bold text-slate-800 mb-4">📈 歷史總資產趨勢 (來源：資產快照)</h2>
-        <div class="h-64 relative">
-          <canvas id="historyChart"></canvas>
-        </div>
-      </div>
-      <div class="bg-white p-3 md:p-6 rounded-2xl border border-slate-200 shadow-sm">
-        <h2 class="text-base font-bold text-slate-800 mb-4">🍰 資產類別佔比</h2>
-        <div class="h-64 relative flex items-center justify-center">
-          <canvas id="categoryChart"></canvas>
-        </div>
-      </div>
-    </section>
-
-    <!-- 數據審核 / FACT CHECK 對帳面版 -->
-    <section class="mt-8 bg-slate-100/80 p-6 rounded-2xl border border-slate-200">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-        <div>
-          <h2 class="text-base font-black text-slate-900">🔍 數據核對 / Fact Check 明細表</h2>
-          <p class="text-xs text-slate-500 mt-0.5">點對點核對試算表數據，確認總資產無遺漏或重複計算</p>
-        </div>
-        <div class="flex items-center gap-2 text-xs font-mono">
-          <span class="bg-white border px-3 py-1.5 rounded-lg shadow-sm">
-            📈 投資表記錄: <b id="auditInvestSub">HK$ 0</b> (<span id="auditInvestCount">0</span> 筆)
-          </span>
-          <span class="bg-white border px-3 py-1.5 rounded-lg shadow-sm">
-            🏦 存款基金記錄: <b id="auditCashSub">HK$ 0</b> (<span id="auditCashCount">0</span> 筆)
-          </span>
-        </div>
-      </div>
-
-      <div class="bg-white rounded-xl border border-slate-200 overflow-x-auto shadow-sm">
-        <table class="w-full text-left text-xs">
-          <thead>
-            <tr class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
-              <th class="py-2.5 px-4">資產類別</th>
-              <th class="py-2.5 px-4 text-center">項目數量</th>
-              <th class="py-2.5 px-4 text-right">總成本 (HKD)</th>
-              <th class="py-2.5 px-4 text-right">港元現值 (HKD)</th>
-              <th class="py-2.5 px-4 text-right">未實現盈虧 (HKD)</th>
-              <th class="py-2.5 px-4 text-right">佔總資產比重</th>
-            </tr>
-          </thead>
-          <tbody id="factCheckTableBody" class="divide-y divide-slate-100">
-            <tr><td colspan="6" class="text-center py-4 text-slate-400">正在整理核對數據...</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- 表格導航與過濾控制 -->
-    <div class="mt-10 flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-200 gap-4 pb-2">
-      <nav class="flex space-x-6">
-        <button onclick="switchTab('tab-invest')" id="btn-invest" class="tab-btn pb-3 text-sm font-semibold text-indigo-600 border-b-2 border-indigo-600 flex items-center gap-1.5">
-          <span>📈 股票 & ETF (<span id="investCount">0</span>)</span>
-          <span class="text-[10px] bg-indigo-50 text-indigo-600 px-1.5 py-0.5 rounded font-normal">時間新至舊</span>
+        <button
+          type="submit"
+          id="pinSubmitBtn"
+          class="tap-target w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-sm sm:text-base rounded-xl shadow-md transition"
+        >
+          解鎖儀表板
         </button>
-        <button onclick="switchTab('tab-cash')" id="btn-cash" class="tab-btn pb-3 text-sm font-semibold text-slate-500 hover:text-slate-700">
-          🏦 活期、定期 & 基金 (<span id="cashCount">0</span>)
-        </button>
-      </nav>
+      </form>
 
-      <div class="flex items-center gap-2 pb-2 sm:pb-0">
-        <label class="text-xs font-semibold text-slate-600 flex items-center gap-1.5 cursor-pointer bg-white px-3 py-1.5 border border-slate-200 rounded-lg shadow-sm">
-          <input type="checkbox" id="currentMonthOnly" onchange="toggleMonthFilter()" class="rounded text-indigo-600 focus:ring-indigo-500 w-4 h-4">
-          <span>只顯示當月交易 (<span id="currentMonthLabel"></span>)</span>
-        </label>
-      </div>
+      <p class="mt-5 text-[11px] text-slate-400 text-center leading-relaxed">
+        連續輸入錯誤達 5 次將暫時鎖定 30 分鐘。<br>解鎖後登入狀態僅於本次瀏覽階段有效。
+      </p>
     </div>
-
-    <!-- TAB 1: 股票 & ETF 表格 (按時間由新至舊排序) -->
-    <div id="tab-invest" class="tab-content mt-4 md:mt-6">
-      <div class="bg-white border border-slate-200 rounded-2xl overflow-x-auto shadow-sm">
-        <table class="w-full text-left border-collapse text-sm table-dense">
-          <thead>
-            <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold text-xs">
-              <th class="py-3 px-4">交易日期 ↓</th>
-              <th class="py-3 px-4">類別</th>
-              <th class="py-3 px-4">代號 / 標的名稱</th>
-              <th class="py-3 px-4">券商/機構</th>
-              <th class="py-3 px-4 text-right">股數</th>
-              <th class="py-3 px-4 text-right">買入單價</th>
-              <th class="py-3 px-4 text-right">最新單價</th>
-              <th class="py-3 px-4 text-right">港元現值</th>
-              <th class="py-3 px-4 text-right">盈虧 (HKD)</th>
-              <th class="py-3 px-4 text-right">回報率</th>
-              <th class="py-3 px-4 text-center">操作</th>
-            </tr>
-          </thead>
-          <tbody id="investTableBody" class="divide-y divide-slate-100"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- TAB 2: 存款與基金表格 -->
-    <div id="tab-cash" class="tab-content hidden mt-4 md:mt-6">
-      <div class="bg-white border border-slate-200 rounded-2xl overflow-x-auto shadow-sm">
-        <table class="w-full text-left border-collapse text-sm table-dense">
-          <thead>
-            <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold text-xs">
-              <th class="py-3 px-4">日期 ↓</th>
-              <th class="py-3 px-4">類別</th>
-              <th class="py-3 px-4">項目名稱</th>
-              <th class="py-3 px-4">機構</th>
-              <th class="py-3 px-4">幣別</th>
-              <th class="py-3 px-4 text-right">本金結餘</th>
-              <th class="py-3 px-4 text-right">港元現值</th>
-              <th class="py-3 px-4 text-right">利率/息率</th>
-              <th class="py-3 px-4 text-center">操作</th>
-            </tr>
-          </thead>
-          <tbody id="cashTableBody" class="divide-y divide-slate-100"></tbody>
-        </table>
-      </div>
-    </div>
-
   </div>
 
-  <!-- 匯出選項對話框 -->
-  <div id="exportModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-stretch md:items-center justify-center p-0 md:p-4 overflow-y-auto modal-sheet">
-    <div class="bg-white md:rounded-2xl max-w-lg w-full p-4 md:p-6 shadow-2xl border-0 md:border border-slate-100 my-0 md:my-8 max-h-[100dvh] md:max-h-none overflow-y-auto modal-sheet">
-      <div class="flex items-center justify-between pb-4 border-b border-slate-100">
-        <h3 id="exportModalTitle" class="text-base font-black text-slate-900">匯出交易紀錄</h3>
-        <button onclick="closeExportModal()" class="cursor-pointer tap-target inline-flex items-center justify-center text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+  <!-- 主儀表板容器（未解鎖前保持 hidden） -->
+  <div id="dashboardApp" class="hidden">
+    <div class="max-w-7xl mx-auto px-3 sm:px-4 pt-4 sm:pt-8 page-shell">
+
+      <!-- 通知橫幅 -->
+      <div id="errorBanner" class="hidden mb-6 p-4 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-sm font-medium"></div>
+      <div id="successBanner" class="hidden mb-6 p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 text-sm font-medium flex items-center justify-between shadow-sm">
+        <span id="successText"></span>
+        <button onclick="document.getElementById('successBanner').classList.add('hidden')" class="text-emerald-500 hover:text-emerald-700 font-bold ml-4 text-base">&times;</button>
       </div>
 
-      <div class="mt-4 space-y-4 text-sm">
-        <input type="hidden" id="exportPlatform" value="yahoo">
-
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">匯出資料範圍</label>
-          <div class="grid grid-cols-2 gap-2">
-            <label class="flex items-center gap-2 p-2.5 border rounded-xl cursor-pointer hover:bg-slate-50">
-              <input type="radio" name="exportScope" value="all" checked class="text-indigo-600 focus:ring-indigo-500">
-              <span class="text-xs font-semibold text-slate-700">全部交易歷程</span>
-            </label>
-            <label class="flex items-center gap-2 p-2.5 border rounded-xl cursor-pointer hover:bg-slate-50">
-              <input type="radio" name="exportScope" value="month" class="text-indigo-600 focus:ring-indigo-500">
-              <span class="text-xs font-semibold text-slate-700">僅當月交易</span>
-            </label>
-          </div>
+      <!-- 頁頭控制區 -->
+      <header class="flex flex-col md:flex-row md:items-center justify-between pb-4 md:pb-6 border-b border-slate-200 gap-3 md:gap-4">
+        <div class="min-w-0 flex-1">
+          <h1 class="text-xl md:text-3xl font-black text-slate-900 tracking-tight truncate">
+            <span class="md:hidden">資產儀表板</span>
+            <span class="hidden md:inline">個人資產管理儀表板</span>
+          </h1>
+          <p class="text-xs md:text-sm text-slate-500 mt-1 hidden sm:block">資產總括熱力圖 • GOOGLEFINANCE 動態匯率 • 互動式資料夾選取</p>
         </div>
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <span id="updateTime" class="text-[11px] md:text-xs text-slate-500 bg-white border border-slate-200 px-2.5 md:px-3 py-1.5 rounded-lg shadow-sm">載入中...</span>
 
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">儲存目的地</label>
-          <div class="grid grid-cols-2 gap-2">
-            <label class="flex items-center gap-2 p-2.5 border rounded-xl cursor-pointer hover:bg-slate-50">
-              <input type="radio" name="exportDestType" value="local" onchange="toggleDriveFolderOptions()" class="text-indigo-600 focus:ring-indigo-500">
-              <span class="text-xs font-semibold text-slate-700">💾 下載至本機電腦</span>
-            </label>
-            <label class="flex items-center gap-2 p-2.5 border rounded-xl cursor-pointer hover:bg-slate-50">
-              <input type="radio" name="exportDestType" value="drive" checked onchange="toggleDriveFolderOptions()" class="text-indigo-600 focus:ring-indigo-500">
-              <span class="text-xs font-semibold text-slate-700">☁️ 存入 Google Drive</span>
-            </label>
-          </div>
-        </div>
-
-        <!-- Google Drive 資料夾互動選取卡片 -->
-        <div id="driveFolderSection" class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-700">目標 Google Drive 資料夾</span>
-            <button type="button" onclick="openFolderPicker()" class="text-xs px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold rounded-lg border border-indigo-200 transition flex items-center gap-1">
-              <span>🔍 點擊瀏覽資料夾...</span>
+          <!-- Desktop: 匯出 + 新增 + 重新整理 + 鎖定 -->
+          <div class="hidden md:inline-flex rounded-lg shadow-sm" role="group">
+            <button onclick="openExportModal('yahoo')" title="匯出 Yahoo Finance 格式 CSV" class="cursor-pointer px-3 py-1.5 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-l-lg border-r border-purple-500 transition flex items-center gap-1">
+              <span>🟣 Yahoo Finance</span>
+            </button>
+            <button onclick="openExportModal('google')" title="匯出 Google Finance 格式 CSV" class="cursor-pointer px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-r-lg transition flex items-center gap-1">
+              <span>🔵 Google Finance</span>
             </button>
           </div>
 
-          <div class="p-2.5 bg-white border border-slate-200 rounded-lg flex items-center justify-between">
-            <div class="flex items-center gap-2 overflow-hidden">
-              <span class="text-base">📁</span>
-              <span id="selectedFolderDisplay" class="text-xs font-bold text-slate-800 truncate">載入中...</span>
+          <button onclick="openModal('create')" class="hidden md:inline-flex cursor-pointer px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-lg shadow transition items-center gap-1 tap-target">
+            <span>➕ 新增交易</span>
+          </button>
+          <button onclick="loadData()" class="hidden md:inline-flex cursor-pointer px-4 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg shadow transition items-center tap-target">
+            重新整理
+          </button>
+          <button onclick="lockDashboard()" title="立即鎖定儀表板" class="hidden md:inline-flex cursor-pointer px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-sm font-semibold rounded-lg shadow-sm transition items-center gap-1 tap-target">
+            <span>🔒 鎖定</span>
+          </button>
+
+          <!-- Mobile: ⋯ 更多 -->
+          <div class="relative md:hidden">
+            <button type="button" id="moreMenuBtn" onclick="toggleMoreMenu(event)" class="cursor-pointer tap-target inline-flex items-center justify-center px-3 py-2 bg-white border border-slate-200 rounded-lg shadow-sm text-slate-700 text-sm font-bold" aria-expanded="false" aria-haspopup="true">
+              ⋯ 更多
+            </button>
+            <div id="moreMenuPanel" class="absolute right-0 mt-2 w-56 bg-white border border-slate-200 rounded-xl shadow-xl z-40 overflow-hidden">
+              <button type="button" onclick="openExportModal('yahoo'); closeMoreMenu();" class="cursor-pointer w-full text-left px-4 py-3 text-sm font-semibold text-slate-800 hover:bg-purple-50 border-b border-slate-100 tap-target">🟣 匯出 Yahoo Finance</button>
+              <button type="button" onclick="openExportModal('google'); closeMoreMenu();" class="cursor-pointer w-full text-left px-4 py-3 text-sm font-semibold text-slate-800 hover:bg-blue-50 border-b border-slate-100 tap-target">🔵 匯出 Google Finance</button>
+              <button type="button" onclick="loadData(); closeMoreMenu();" class="cursor-pointer w-full text-left px-4 py-3 text-sm font-semibold text-slate-800 hover:bg-indigo-50 border-b border-slate-100 tap-target">🔄 重新整理</button>
+              <button type="button" onclick="lockDashboard(); closeMoreMenu();" class="cursor-pointer w-full text-left px-4 py-3 text-sm font-semibold text-rose-700 hover:bg-rose-50 tap-target">🔒 立即鎖定</button>
             </div>
-            <input type="hidden" id="selectedFolderId" value="">
           </div>
-          <p class="text-[10px] text-slate-400">如無需更改，系統預設存放於與試算表相同之目錄。</p>
+        </div>
+      </header>
+
+      <!-- 總覽 KPI 指標卡片 -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5 mt-4 md:mt-6">
+        <div class="bg-white p-3 md:p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <span class="text-[10px] md:text-xs font-semibold text-slate-400 uppercase tracking-wider">總資產淨值 (HKD)</span>
+          <div id="grandTotal" class="text-lg md:text-2xl font-black text-slate-900 mt-1.5 md:mt-2 break-all">HK$ --</div>
+        </div>
+        <div class="bg-white p-3 md:p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <span class="text-xs font-semibold text-blue-600 uppercase tracking-wider">股票 & 加密資產</span>
+          <div id="investTotal" class="text-base md:text-xl font-bold text-slate-800 mt-1.5 md:mt-2 break-all">HK$ --</div>
+        </div>
+        <div class="bg-white p-3 md:p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <span class="text-xs font-semibold text-emerald-600 uppercase tracking-wider">活期、定期 & 基金</span>
+          <div id="cashFundTotal" class="text-base md:text-xl font-bold text-slate-800 mt-1.5 md:mt-2 break-all">HK$ --</div>
+        </div>
+        <div class="bg-white p-3 md:p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">投資未實現盈虧</span>
+          <div id="unrealizedPL" class="text-base md:text-xl font-bold text-slate-800 mt-1.5 md:mt-2 break-all">HK$ --</div>
+          <div id="returnRate" class="text-xs text-slate-500 mt-0.5">總回報: --</div>
+        </div>
+      </section>
+
+      <!-- FINVIZ 風格等比 Treemap Heatmap -->
+      <section class="mt-5 md:mt-8 bg-white p-3 md:p-6 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-sm md:text-lg font-black text-slate-900">🔥 持倉熱力圖 <span class="hidden sm:inline">(Portfolio Treemap)</span></h2>
+              <span class="text-xs px-2 py-0.5 bg-indigo-50 text-indigo-700 font-semibold rounded-full">已按標的總括合併</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">格仔面積嚴格代表其佔總資產價值比例，顏色映射未實現回報率</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-600 inline-block"></span> ≥+15%</span>
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> +5~15%</span>
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-400 inline-block"></span> >0%</span>
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-slate-400 inline-block"></span> 0% (存款)</span>
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-rose-400 inline-block"></span> <0%</span>
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-rose-600 inline-block"></span> ≤-10%</span>
+          </div>
         </div>
 
+        <div class="relative w-full bg-slate-100 rounded-xl mt-3 md:mt-4 overflow-hidden shadow-inner" id="treemapContainer">
+          <div class="flex items-center justify-center h-full text-slate-400 text-sm">正在計算幾何切割面積...</div>
+        </div>
+      </section>
+
+      <!-- 歷史走勢與類別圓餅圖 -->
+      <section class="mt-5 md:mt-8 grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
+        <div class="lg:col-span-2 bg-white p-3 md:p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <h2 class="text-base font-bold text-slate-800 mb-4">📈 歷史總資產趨勢 (來源：資產快照)</h2>
+          <div class="h-64 relative">
+            <canvas id="historyChart"></canvas>
+          </div>
+        </div>
+        <div class="bg-white p-3 md:p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <h2 class="text-base font-bold text-slate-800 mb-4">🍰 資產類別佔比</h2>
+          <div class="h-64 relative flex items-center justify-center">
+            <canvas id="categoryChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- 數據審核 / FACT CHECK 對帳面版 -->
+      <section class="mt-8 bg-slate-100/80 p-6 rounded-2xl border border-slate-200">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-black text-slate-900">🔍 數據核對 / Fact Check 明細表</h2>
+            <p class="text-xs text-slate-500 mt-0.5">點對點核對試算表數據，確認總資產無遺漏或重複計算</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs font-mono">
+            <span class="bg-white border px-3 py-1.5 rounded-lg shadow-sm">
+              📈 投資表記錄: <b id="auditInvestSub">HK$ 0</b> (<span id="auditInvestCount">0</span> 筆)
+            </span>
+            <span class="bg-white border px-3 py-1.5 rounded-lg shadow-sm">
+              🏦 存款基金記錄: <b id="auditCashSub">HK$ 0</b> (<span id="auditCashCount">0</span> 筆)
+            </span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 overflow-x-auto shadow-sm">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                <th class="py-2.5 px-4">資產類別</th>
+                <th class="py-2.5 px-4 text-center">項目數量</th>
+                <th class="py-2.5 px-4 text-right">總成本 (HKD)</th>
+                <th class="py-2.5 px-4 text-right">港元現值 (HKD)</th>
+                <th class="py-2.5 px-4 text-right">未實現盈虧 (HKD)</th>
+                <th class="py-2.5 px-4 text-right">佔總資產比重</th>
+              </tr>
+            </thead>
+            <tbody id="factCheckTableBody" class="divide-y divide-slate-100">
+              <tr><td colspan="6" class="text-center py-4 text-slate-400">正在整理核對數據...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 表格導航與過濾控制 -->
+      <div class="mt-10 flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-200 gap-4 pb-2">
+        <nav class="flex space-x-6">
+          <button onclick="switchTab('tab-invest')" id="btn-invest" class="tab-btn pb-3 text-sm font-semibold text-indigo-600 border-b-2 border-indigo-600 flex items-center gap-1.5">
+            <span>📈 股票 & ETF (<span id="investCount">0</span>)</span>
+            <span class="text-[10px] bg-indigo-50 text-indigo-600 px-1.5 py-0.5 rounded font-normal">時間新至舊</span>
+          </button>
+          <button onclick="switchTab('tab-cash')" id="btn-cash" class="tab-btn pb-3 text-sm font-semibold text-slate-500 hover:text-slate-700">
+            🏦 活期、定期 & 基金 (<span id="cashCount">0</span>)
+          </button>
+        </nav>
+
+        <div class="flex items-center gap-2 pb-2 sm:pb-0">
+          <label class="text-xs font-semibold text-slate-600 flex items-center gap-1.5 cursor-pointer bg-white px-3 py-1.5 border border-slate-200 rounded-lg shadow-sm">
+            <input type="checkbox" id="currentMonthOnly" onchange="toggleMonthFilter()" class="rounded text-indigo-600 focus:ring-indigo-500 w-4 h-4">
+            <span>只顯示當月交易 (<span id="currentMonthLabel"></span>)</span>
+          </label>
+        </div>
       </div>
 
-      <div class="flex justify-end gap-2 pt-4 border-t border-slate-100 mt-5">
-        <button type="button" onclick="closeExportModal()" class="px-4 py-2 border border-slate-300 rounded-xl text-slate-600 hover:bg-slate-50 font-semibold text-xs">
-          取消
-        </button>
-        <button type="button" id="btnExecuteExport" onclick="runExportAction()" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-xs shadow transition">
-          確認匯出
-        </button>
+      <!-- TAB 1: 股票 & ETF 表格 (按時間由新至舊排序) -->
+      <div id="tab-invest" class="tab-content mt-4 md:mt-6">
+        <div class="bg-white border border-slate-200 rounded-2xl overflow-x-auto shadow-sm">
+          <table class="w-full text-left border-collapse text-sm table-dense">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold text-xs">
+                <th class="py-3 px-4">交易日期 ↓</th>
+                <th class="py-3 px-4">類別</th>
+                <th class="py-3 px-4">代號 / 標的名稱</th>
+                <th class="py-3 px-4">券商/機構</th>
+                <th class="py-3 px-4 text-right">股數</th>
+                <th class="py-3 px-4 text-right">買入單價</th>
+                <th class="py-3 px-4 text-right">最新單價</th>
+                <th class="py-3 px-4 text-right">港元現值</th>
+                <th class="py-3 px-4 text-right">盈虧 (HKD)</th>
+                <th class="py-3 px-4 text-right">回報率</th>
+                <th class="py-3 px-4 text-center">操作</th>
+              </tr>
+            </thead>
+            <tbody id="investTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
       </div>
+
+      <!-- TAB 2: 存款與基金表格 -->
+      <div id="tab-cash" class="tab-content hidden mt-4 md:mt-6">
+        <div class="bg-white border border-slate-200 rounded-2xl overflow-x-auto shadow-sm">
+          <table class="w-full text-left border-collapse text-sm table-dense">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold text-xs">
+                <th class="py-3 px-4">日期 ↓</th>
+                <th class="py-3 px-4">類別</th>
+                <th class="py-3 px-4">項目名稱</th>
+                <th class="py-3 px-4">機構</th>
+                <th class="py-3 px-4">幣別</th>
+                <th class="py-3 px-4 text-right">本金結餘</th>
+                <th class="py-3 px-4 text-right">港元現值</th>
+                <th class="py-3 px-4 text-right">利率/息率</th>
+                <th class="py-3 px-4 text-center">操作</th>
+              </tr>
+            </thead>
+            <tbody id="cashTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
     </div>
-  </div>
 
-  <!-- 互動式資料夾瀏覽對話框 (Folder Browser Modal) -->
-  <div id="folderBrowserModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-stretch md:items-center justify-center p-0 md:p-4">
-    <div class="bg-white md:rounded-2xl max-w-lg w-full p-4 md:p-6 shadow-2xl border-0 md:border border-slate-100 flex flex-col h-[100dvh] md:h-[520px] modal-sheet">
-      
-      <!-- 標題與關閉 -->
-      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-        <div class="flex items-center gap-2">
-          <span class="text-xl">📂</span>
-          <h3 class="text-base font-black text-slate-900">選擇存檔資料夾</h3>
+    <!-- 匯出選項對話框 -->
+    <div id="exportModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-stretch md:items-center justify-center p-0 md:p-4 overflow-y-auto modal-sheet">
+      <div class="bg-white md:rounded-2xl max-w-lg w-full p-4 md:p-6 shadow-2xl border-0 md:border border-slate-100 my-0 md:my-8 max-h-[100dvh] md:max-h-none overflow-y-auto modal-sheet">
+        <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+          <h3 id="exportModalTitle" class="text-base font-black text-slate-900">匯出交易紀錄</h3>
+          <button onclick="closeExportModal()" class="cursor-pointer tap-target inline-flex items-center justify-center text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
         </div>
-        <button onclick="closeFolderPicker()" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
-      </div>
 
-      <!-- 麵包屑導航列與回上一層 -->
-      <div class="py-2.5 flex items-center justify-between gap-2 border-b border-slate-100 text-xs">
-        <div class="flex items-center gap-1.5 overflow-x-auto text-slate-600 font-medium py-1">
-          <button onclick="navigateToFolder('root')" class="text-indigo-600 hover:underline font-bold whitespace-nowrap">雲端硬碟根目錄</button>
-          <span id="breadcrumbPath" class="whitespace-nowrap text-slate-400"></span>
-        </div>
-        <button id="btnParentFolder" onclick="navigateToParent()" disabled class="px-2 py-1 bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-700 rounded font-semibold whitespace-nowrap">
-          ⬆ 回上一層
-        </button>
-      </div>
+        <div class="mt-4 space-y-4 text-sm">
+          <input type="hidden" id="exportPlatform" value="yahoo">
 
-      <!-- 資料夾列表容器 (即時載入) -->
-      <div id="folderListContainer" class="flex-1 overflow-y-auto py-2 space-y-1">
-        <div class="flex items-center justify-center h-full text-slate-400 text-xs">
-          正在載入目錄結構...
-        </div>
-      </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">匯出資料範圍</label>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="flex items-center gap-2 p-2.5 border rounded-xl cursor-pointer hover:bg-slate-50">
+                <input type="radio" name="exportScope" value="all" checked class="text-indigo-600 focus:ring-indigo-500">
+                <span class="text-xs font-semibold text-slate-700">全部交易歷程</span>
+              </label>
+              <label class="flex items-center gap-2 p-2.5 border rounded-xl cursor-pointer hover:bg-slate-50">
+                <input type="radio" name="exportScope" value="month" class="text-indigo-600 focus:ring-indigo-500">
+                <span class="text-xs font-semibold text-slate-700">僅當月交易</span>
+              </label>
+            </div>
+          </div>
 
-      <!-- 底部操作列 -->
-      <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-3 mt-auto">
-        <div class="text-xs text-slate-500 truncate">
-          目前所在: <b id="currentBrowsingName" class="text-slate-800">根目錄</b>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">儲存目的地</label>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="flex items-center gap-2 p-2.5 border rounded-xl cursor-pointer hover:bg-slate-50">
+                <input type="radio" name="exportDestType" value="local" onchange="toggleDriveFolderOptions()" class="text-indigo-600 focus:ring-indigo-500">
+                <span class="text-xs font-semibold text-slate-700">💾 下載至本機電腦</span>
+              </label>
+              <label class="flex items-center gap-2 p-2.5 border rounded-xl cursor-pointer hover:bg-slate-50">
+                <input type="radio" name="exportDestType" value="drive" checked onchange="toggleDriveFolderOptions()" class="text-indigo-600 focus:ring-indigo-500">
+                <span class="text-xs font-semibold text-slate-700">☁️ 存入 Google Drive</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Google Drive 資料夾互動選取卡片 -->
+          <div id="driveFolderSection" class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-700">目標 Google Drive 資料夾</span>
+              <button type="button" onclick="openFolderPicker()" class="text-xs px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold rounded-lg border border-indigo-200 transition flex items-center gap-1">
+                <span>🔍 點擊瀏覽資料夾...</span>
+              </button>
+            </div>
+
+            <div class="p-2.5 bg-white border border-slate-200 rounded-lg flex items-center justify-between">
+              <div class="flex items-center gap-2 overflow-hidden">
+                <span class="text-base">📁</span>
+                <span id="selectedFolderDisplay" class="text-xs font-bold text-slate-800 truncate">載入中...</span>
+              </div>
+              <input type="hidden" id="selectedFolderId" value="">
+            </div>
+            <p class="text-[10px] text-slate-400">如無需更改，系統預設存放於與試算表相同之目錄。</p>
+          </div>
+
         </div>
-        <div class="flex gap-2">
-          <button type="button" onclick="closeFolderPicker()" class="px-3 py-1.5 border border-slate-300 rounded-lg text-slate-600 font-semibold text-xs hover:bg-slate-50">
+
+        <div class="flex justify-end gap-2 pt-4 border-t border-slate-100 mt-5">
+          <button type="button" onclick="closeExportModal()" class="px-4 py-2 border border-slate-300 rounded-xl text-slate-600 hover:bg-slate-50 font-semibold text-xs">
             取消
           </button>
-          <button type="button" onclick="confirmCurrentFolderSelection()" class="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold text-xs shadow transition">
-            ✔ 選擇此資料夾
+          <button type="button" id="btnExecuteExport" onclick="runExportAction()" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-xs shadow transition">
+            確認匯出
           </button>
         </div>
       </div>
-
     </div>
-  </div>
 
-  <!-- Mobile sticky FAB：新增交易 -->
-  <div id="mobileFabBar" class="md:hidden fixed inset-x-0 bottom-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 shadow-[0_-8px_24px_rgba(15,23,42,0.08)]" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
-    <div class="max-w-7xl mx-auto px-4 py-3">
-      <button type="button" onclick="openModal('create')" class="cursor-pointer tap-target w-full inline-flex items-center justify-center gap-2 px-4 py-3.5 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-base font-bold rounded-2xl shadow-lg transition">
-        ➕ 新增交易
-      </button>
-    </div>
-  </div>
+    <!-- 互動式資料夾瀏覽對話框 (Folder Browser Modal) -->
+    <div id="folderBrowserModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-stretch md:items-center justify-center p-0 md:p-4">
+      <div class="bg-white md:rounded-2xl max-w-lg w-full p-4 md:p-6 shadow-2xl border-0 md:border border-slate-100 flex flex-col h-[100dvh] md:h-[520px] modal-sheet">
 
-  <!-- CRUD 交易對話框 (Modal) — mobile near-fullscreen -->
-  <div id="crudModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-stretch md:items-center justify-center p-0 md:p-4 overflow-hidden">
-    <div class="bg-white md:rounded-2xl w-full md:max-w-lg h-[100dvh] md:h-auto md:max-h-[92vh] shadow-2xl border-0 md:border border-slate-100 flex flex-col modal-sheet">
-      <div class="sticky top-0 z-10 bg-white flex items-center justify-between px-4 py-3 md:px-6 md:py-4 border-b border-slate-100" style="padding-top: max(0.75rem, env(safe-area-inset-top));">
-        <h3 id="modalTitle" class="text-base md:text-lg font-black text-slate-900">新增交易</h3>
-        <button type="button" onclick="closeModal()" class="cursor-pointer tap-target inline-flex items-center justify-center text-slate-400 hover:text-slate-600 text-2xl font-bold leading-none">&times;</button>
+        <!-- 標題與關閉 -->
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">📂</span>
+            <h3 class="text-base font-black text-slate-900">選擇存檔資料夾</h3>
+          </div>
+          <button onclick="closeFolderPicker()" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+        </div>
+
+        <!-- 麵包屑導航列與回上一層 -->
+        <div class="py-2.5 flex items-center justify-between gap-2 border-b border-slate-100 text-xs">
+          <div class="flex items-center gap-1.5 overflow-x-auto text-slate-600 font-medium py-1">
+            <button onclick="navigateToFolder('root')" class="text-indigo-600 hover:underline font-bold whitespace-nowrap">雲端硬碟根目錄</button>
+            <span id="breadcrumbPath" class="whitespace-nowrap text-slate-400"></span>
+          </div>
+          <button id="btnParentFolder" onclick="navigateToParent()" disabled class="px-2 py-1 bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-700 rounded font-semibold whitespace-nowrap">
+            ⬆ 回上一層
+          </button>
+        </div>
+
+        <!-- 資料夾列表容器 (即時載入) -->
+        <div id="folderListContainer" class="flex-1 overflow-y-auto py-2 space-y-1">
+          <div class="flex items-center justify-center h-full text-slate-400 text-xs">
+            正在載入目錄結構...
+          </div>
+        </div>
+
+        <!-- 底部操作列 -->
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-3 mt-auto">
+          <div class="text-xs text-slate-500 truncate">
+            目前所在: <b id="currentBrowsingName" class="text-slate-800">根目錄</b>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeFolderPicker()" class="px-3 py-1.5 border border-slate-300 rounded-lg text-slate-600 font-semibold text-xs hover:bg-slate-50">
+              取消
+            </button>
+            <button type="button" onclick="confirmCurrentFolderSelection()" class="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold text-xs shadow transition">
+              ✔ 選擇此資料夾
+            </button>
+          </div>
+        </div>
+
       </div>
+    </div>
 
-      <form id="transactionForm" onsubmit="submitForm(event)" class="flex flex-col flex-1 min-h-0 text-sm">
-        <div class="flex-1 overflow-y-auto px-4 py-4 md:px-6 space-y-4 modal-sheet">
-        <input type="hidden" id="formMode" value="create">
-        <input type="hidden" id="formRowIndex" value="">
+    <!-- Mobile sticky FAB：新增交易 -->
+    <div id="mobileFabBar" class="md:hidden fixed inset-x-0 bottom-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 shadow-[0_-8px_24px_rgba(15,23,42,0.08)]" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
+      <div class="max-w-7xl mx-auto px-4 py-3">
+        <button type="button" onclick="openModal('create')" class="cursor-pointer tap-target w-full inline-flex items-center justify-center gap-2 px-4 py-3.5 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-base font-bold rounded-2xl shadow-lg transition">
+          ➕ 新增交易
+        </button>
+      </div>
+    </div>
 
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">目標資產表</label>
-          <select id="formSheet" onchange="adjustFormFields()" class="form-control w-full border border-slate-300 rounded-lg px-3 py-2.5 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
-            <option value="投資紀錄表2026">投資紀錄表 2026 (股票、ETF、加密幣)</option>
-            <option value="活期定期基金">活期定期基金 (存款、基金)</option>
-          </select>
+    <!-- CRUD 交易對話框 (Modal) — mobile near-fullscreen -->
+    <div id="crudModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-stretch md:items-center justify-center p-0 md:p-4 overflow-hidden">
+      <div class="bg-white md:rounded-2xl w-full md:max-w-lg h-[100dvh] md:h-auto md:max-h-[92vh] shadow-2xl border-0 md:border border-slate-100 flex flex-col modal-sheet">
+        <div class="sticky top-0 z-10 bg-white flex items-center justify-between px-4 py-3 md:px-6 md:py-4 border-b border-slate-100" style="padding-top: max(0.75rem, env(safe-area-inset-top));">
+          <h3 id="modalTitle" class="text-base md:text-lg font-black text-slate-900">新增交易</h3>
+          <button type="button" onclick="closeModal()" class="cursor-pointer tap-target inline-flex items-center justify-center text-slate-400 hover:text-slate-600 text-2xl font-bold leading-none">&times;</button>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">交易日期</label>
-            <input type="date" id="formDate" required class="form-control w-full border border-slate-300 rounded-lg px-3 py-2.5 outline-none focus:ring-2 focus:ring-indigo-500">
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">資產類別</label>
-            <input type="text" id="formCat" required placeholder="如: 股票, 加密幣, 活期, 定期" class="form-control w-full border border-slate-300 rounded-lg px-3 py-2.5 outline-none focus:ring-2 focus:ring-indigo-500">
-          </div>
-        </div>
+        <form id="transactionForm" onsubmit="submitForm(event)" class="flex flex-col flex-1 min-h-0 text-sm">
+          <div class="flex-1 overflow-y-auto px-4 py-4 md:px-6 space-y-4 modal-sheet">
+          <input type="hidden" id="formMode" value="create">
+          <input type="hidden" id="formRowIndex" value="">
 
-        <div class="grid grid-cols-2 gap-3">
-          <div id="symFieldWrapper">
-            <label class="block text-xs font-bold text-slate-600 mb-1">代號 (Ticker) <span class="text-rose-500">*</span></label>
-            <input type="text" id="formSym" placeholder="如: VOO, NVDA, BTCUSD" class="form-control w-full border border-slate-300 rounded-lg px-3 py-2.5 outline-none focus:ring-2 focus:ring-indigo-500 uppercase">
-          </div>
-          <div id="nameFieldWrapper">
-            <label id="nameLabel" class="block text-xs font-bold text-slate-600 mb-1">項目名稱</label>
-            <input type="text" id="formName" class="form-control w-full border border-slate-300 rounded-lg px-3 py-2.5 outline-none focus:ring-2 focus:ring-indigo-500">
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">機構 / 券商</label>
-            <input type="text" id="formInst" placeholder="如: 富途, ZA, MOX" class="form-control w-full border border-slate-300 rounded-lg px-3 py-2.5 outline-none focus:ring-2 focus:ring-indigo-500">
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">計價貨幣</label>
-            <select id="formCurr" class="form-control w-full border border-slate-300 rounded-lg px-3 py-2.5 outline-none focus:ring-2 focus:ring-indigo-500">
-              <option value="美元">美元 (USD)</option>
-              <option value="港元">港元 (HKD)</option>
-              <option value="人民幣">人民幣 (CNY)</option>
-              <option value="日圓">日圓 (JPY)</option>
+            <label class="block text-xs font-bold text-slate-600 mb-1">目標資產表</label>
+            <select id="formSheet" onchange="adjustFormFields()" class="form-control w-full border border-slate-300 rounded-lg px-3 py-2.5 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+              <option value="投資紀錄表2026">投資紀錄表 2026 (股票、ETF、加密幣)</option>
+              <option value="活期定期基金">活期定期基金 (存款、基金)</option>
             </select>
           </div>
-        </div>
 
-        <div id="stockFieldsGroup" class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">股數 / 份數 <span class="text-rose-500">*</span></label>
-            <input type="number" step="any" id="formShares" placeholder="如: 1.5" class="form-control w-full border border-slate-300 rounded-lg px-3 py-2.5 outline-none focus:ring-2 focus:ring-indigo-500">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">交易日期</label>
+              <input type="date" id="formDate" required class="form-control w-full border border-slate-300 rounded-lg px-3 py-2.5 outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">資產類別</label>
+              <input type="text" id="formCat" required placeholder="如: 股票, 加密幣, 活期, 定期" class="form-control w-full border border-slate-300 rounded-lg px-3 py-2.5 outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
           </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">買入單價 (原幣) <span class="text-rose-500">*</span></label>
-            <input type="number" step="any" id="formUnitPrice" placeholder="如: 701.03" class="form-control w-full border border-slate-300 rounded-lg px-3 py-2.5 outline-none focus:ring-2 focus:ring-indigo-500">
-          </div>
-        </div>
 
-        <div id="cashFieldsGroup" class="hidden grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">存入本金 / 結餘 <span class="text-rose-500">*</span></label>
-            <input type="number" step="any" id="formCost" placeholder="0.00" class="form-control w-full border border-slate-300 rounded-lg px-3 py-2.5 outline-none focus:ring-2 focus:ring-indigo-500">
+          <div class="grid grid-cols-2 gap-3">
+            <div id="symFieldWrapper">
+              <label class="block text-xs font-bold text-slate-600 mb-1">代號 (Ticker) <span class="text-rose-500">*</span></label>
+              <input type="text" id="formSym" placeholder="如: VOO, NVDA, BTCUSD" class="form-control w-full border border-slate-300 rounded-lg px-3 py-2.5 outline-none focus:ring-2 focus:ring-indigo-500 uppercase">
+            </div>
+            <div id="nameFieldWrapper">
+              <label id="nameLabel" class="block text-xs font-bold text-slate-600 mb-1">項目名稱</label>
+              <input type="text" id="formName" class="form-control w-full border border-slate-300 rounded-lg px-3 py-2.5 outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
           </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">息率 / 年利率</label>
-            <input type="text" id="formYield" placeholder="如: 3.8% 或 -" class="form-control w-full border border-slate-300 rounded-lg px-3 py-2.5 outline-none focus:ring-2 focus:ring-indigo-500">
-          </div>
-        </div>
 
-        <div id="formulaNotice" class="p-3 bg-indigo-50/70 border border-indigo-100 rounded-xl text-xs text-indigo-900 leading-relaxed">
-          <div class="font-bold flex items-center gap-1 text-indigo-700">
-            <span>⚡ Google Sheets 原生公式運算</span>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">機構 / 券商</label>
+              <input type="text" id="formInst" placeholder="如: 富途, ZA, MOX" class="form-control w-full border border-slate-300 rounded-lg px-3 py-2.5 outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">計價貨幣</label>
+              <select id="formCurr" class="form-control w-full border border-slate-300 rounded-lg px-3 py-2.5 outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="美元">美元 (USD)</option>
+                <option value="港元">港元 (HKD)</option>
+                <option value="人民幣">人民幣 (CNY)</option>
+                <option value="日圓">日圓 (JPY)</option>
+              </select>
+            </div>
           </div>
-          <p class="mt-1 text-slate-600">
-            <b>項目名稱</b>、<b>最新單價</b>、<b>買入總金額</b>、<b>港元現值</b>及<b>盈虧</b>均無需填寫，系統將自動注入 <code class="bg-white px-1 rounded border border-indigo-200 text-indigo-800">GOOGLEFINANCE("CURRENCY:USDHKD")</code> 即時浮動匯率與市場報價。
-          </p>
-        </div>
 
-        </div>
-        <div class="sticky bottom-0 z-10 bg-white flex justify-end gap-3 px-4 py-3 md:px-6 border-t border-slate-100" style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom));">
-          <button type="button" onclick="closeModal()" class="cursor-pointer tap-target px-4 py-2.5 border border-slate-300 rounded-xl text-slate-600 hover:bg-slate-50 font-semibold">
-            取消
-          </button>
-          <button type="submit" id="submitBtn" class="cursor-pointer tap-target px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold shadow transition">
-            儲存紀錄
-          </button>
-        </div>
-      </form>
+          <div id="stockFieldsGroup" class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">股數 / 份數 <span class="text-rose-500">*</span></label>
+              <input type="number" step="any" id="formShares" placeholder="如: 1.5" class="form-control w-full border border-slate-300 rounded-lg px-3 py-2.5 outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">買入單價 (原幣) <span class="text-rose-500">*</span></label>
+              <input type="number" step="any" id="formUnitPrice" placeholder="如: 701.03" class="form-control w-full border border-slate-300 rounded-lg px-3 py-2.5 outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+          </div>
+
+          <div id="cashFieldsGroup" class="hidden grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">存入本金 / 結餘 <span class="text-rose-500">*</span></label>
+              <input type="number" step="any" id="formCost" placeholder="0.00" class="form-control w-full border border-slate-300 rounded-lg px-3 py-2.5 outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">息率 / 年利率</label>
+              <input type="text" id="formYield" placeholder="如: 3.8% 或 -" class="form-control w-full border border-slate-300 rounded-lg px-3 py-2.5 outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+          </div>
+
+          <div id="formulaNotice" class="p-3 bg-indigo-50/70 border border-indigo-100 rounded-xl text-xs text-indigo-900 leading-relaxed">
+            <div class="font-bold flex items-center gap-1 text-indigo-700">
+              <span>⚡ Google Sheets 原生公式運算</span>
+            </div>
+            <p class="mt-1 text-slate-600">
+              <b>項目名稱</b>、<b>最新單價</b>、<b>買入總金額</b>、<b>港元現值</b>及<b>盈虧</b>均無需填寫，系統將自動注入 <code class="bg-white px-1 rounded border border-indigo-200 text-indigo-800">GOOGLEFINANCE("CURRENCY:USDHKD")</code> 即時浮動匯率與市場報價。
+            </p>
+          </div>
+
+          </div>
+          <div class="sticky bottom-0 z-10 bg-white flex justify-end gap-3 px-4 py-3 md:px-6 border-t border-slate-100" style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom));">
+            <button type="button" onclick="closeModal()" class="cursor-pointer tap-target px-4 py-2.5 border border-slate-300 rounded-xl text-slate-600 hover:bg-slate-50 font-semibold">
+              取消
+            </button>
+            <button type="submit" id="submitBtn" class="cursor-pointer tap-target px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold shadow transition">
+              儲存紀錄
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   </div>
 
@@ -530,6 +584,31 @@
     // 現有部署網址（日後如要更改請替換下面呢條 /exec 網址）：
     // https://script.google.com/macros/s/AKfycbyq4Pmo6FtpkohvCd8op8Gn73MKEXRdvyRmwbtuLCEgyR_X9aCZVjoPnC66mOAL2IFGOQ/exec
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyq4Pmo6FtpkohvCd8op8Gn73MKEXRdvyRmwbtuLCEgyR_X9aCZVjoPnC66mOAL2IFGOQ/exec';
+
+    const AUTH_TOKEN_STORAGE_KEY = 'invest_dashboard_auth_token';
+    let authToken = '';
+    let pinLockCountdownTimer = null;
+
+    function getAuthToken() {
+      if (authToken) return authToken;
+      try {
+        authToken = sessionStorage.getItem(AUTH_TOKEN_STORAGE_KEY) || '';
+      } catch (_) {
+        authToken = '';
+      }
+      return authToken;
+    }
+
+    function setAuthToken(token) {
+      authToken = token || '';
+      try {
+        if (authToken) {
+          sessionStorage.setItem(AUTH_TOKEN_STORAGE_KEY, authToken);
+        } else {
+          sessionStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
+        }
+      } catch (_) {}
+    }
 
     async function parseGasJsonResponse(res) {
       if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -541,19 +620,17 @@
       }
     }
 
-    async function apiGet(action, params = {}) {
-      const query = new URLSearchParams({ action, ...params });
-      const url = `${GAS_API_URL}?${query.toString()}`;
-      const res = await fetch(url, { method: 'GET', redirect: 'follow' });
-      return await parseGasJsonResponse(res);
-    }
-
-    async function apiPost(action, payload = {}) {
+    // 所有讀取、寫入與登入均統一使用 POST body（不透過 GET query string 傳送憑證或讀取資料）
+    async function apiPost(action, payload = {}, options = {}) {
+      const bodyObj = { ...payload, action };
+      if (!options.skipAuth) {
+        bodyObj.token = getAuthToken();
+      }
       const res = await fetch(GAS_API_URL, {
         method: 'POST',
         redirect: 'follow',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ ...payload, action })
+        body: JSON.stringify(bodyObj)
       });
       return await parseGasJsonResponse(res);
     }
@@ -570,18 +647,201 @@
       parentName: ''
     };
 
+    function clearPinLockTimer() {
+      if (pinLockCountdownTimer) {
+        clearInterval(pinLockCountdownTimer);
+        pinLockCountdownTimer = null;
+      }
+    }
+
+    function showPinError(msg, lockUntilMs) {
+      clearPinLockTimer();
+      const box = document.getElementById('pinErrorBox');
+      const btn = document.getElementById('pinSubmitBtn');
+      const input = document.getElementById('pinInput');
+
+      if (!msg) {
+        box.classList.add('hidden');
+        box.innerText = '';
+        btn.disabled = false;
+        input.disabled = false;
+        return;
+      }
+
+      box.classList.remove('hidden');
+
+      if (lockUntilMs && lockUntilMs > Date.now()) {
+        const updateCountdown = () => {
+          const remainMs = lockUntilMs - Date.now();
+          if (remainMs <= 0) {
+            clearPinLockTimer();
+            box.innerText = '鎖定時間已結束，請重新輸入 PIN 碼。';
+            btn.disabled = false;
+            input.disabled = false;
+            input.focus();
+            return;
+          }
+          const mins = Math.floor(remainMs / 60000);
+          const secs = Math.floor((remainMs % 60000) / 1000);
+          const timeStr = mins > 0 ? `${mins} 分 ${String(secs).padStart(2, '0')} 秒` : `${secs} 秒`;
+          box.innerText = `🔒 ${msg}\n剩餘鎖定時間：${timeStr}`;
+          btn.disabled = true;
+          input.disabled = true;
+        };
+        updateCountdown();
+        pinLockCountdownTimer = setInterval(updateCountdown, 1000);
+      } else {
+        box.innerText = '⚠️ ' + msg;
+        btn.disabled = false;
+        input.disabled = false;
+      }
+    }
+
+    function setPinStatusNote(msg) {
+      const note = document.getElementById('pinStatusNote');
+      if (msg) {
+        note.innerText = msg;
+        note.classList.remove('hidden');
+      } else {
+        note.classList.add('hidden');
+      }
+    }
+
+    function wipeSensitiveUI() {
+      globalData = null;
+      if (chartInstances.hist) { chartInstances.hist.destroy(); chartInstances.hist = null; }
+      if (chartInstances.cat) { chartInstances.cat.destroy(); chartInstances.cat = null; }
+      document.getElementById('grandTotal').innerText = 'HK$ --';
+      document.getElementById('investTotal').innerText = 'HK$ --';
+      document.getElementById('cashFundTotal').innerText = 'HK$ --';
+      document.getElementById('unrealizedPL').innerText = 'HK$ --';
+      document.getElementById('returnRate').innerText = '總回報: --';
+      document.getElementById('auditInvestSub').innerText = 'HK$ 0';
+      document.getElementById('auditInvestCount').innerText = '0';
+      document.getElementById('auditCashSub').innerText = 'HK$ 0';
+      document.getElementById('auditCashCount').innerText = '0';
+      document.getElementById('factCheckTableBody').innerHTML = '';
+      document.getElementById('investTableBody').innerHTML = '';
+      document.getElementById('cashTableBody').innerHTML = '';
+      document.getElementById('treemapContainer').innerHTML = '';
+      document.getElementById('selectedFolderId').value = '';
+      document.getElementById('selectedFolderDisplay').innerText = '載入中...';
+    }
+
+    function showPinGate(errorMsg, lockUntilMs) {
+      closeModal();
+      closeExportModal();
+      closeFolderPicker();
+      closeMoreMenu();
+      document.getElementById('dashboardApp').classList.add('hidden');
+      document.getElementById('pinGate').classList.remove('hidden');
+      setPinStatusNote('');
+      document.getElementById('pinInput').value = '';
+      showPinError(errorMsg || '', lockUntilMs || 0);
+      if (!lockUntilMs || lockUntilMs <= Date.now()) {
+        setTimeout(() => {
+          const inp = document.getElementById('pinInput');
+          if (inp && !inp.disabled) inp.focus();
+        }, 50);
+      }
+    }
+
+    function showDashboardView() {
+      clearPinLockTimer();
+      setPinStatusNote('');
+      showPinError('', 0);
+      document.getElementById('pinGate').classList.add('hidden');
+      document.getElementById('dashboardApp').classList.remove('hidden');
+    }
+
+    function isUnauthorizedResponse(res) {
+      return !!(res && (res.unauthorized === true || res.code === 401));
+    }
+
+    function handleUnauthorized(msg) {
+      setAuthToken('');
+      wipeSensitiveUI();
+      showPinGate(msg || '登入已逾時或未授權，請重新輸入 PIN 碼。');
+    }
+
+    function lockDashboard() {
+      const tok = getAuthToken();
+      setAuthToken('');
+      wipeSensitiveUI();
+      showPinGate('');
+      if (tok) {
+        apiPost('logout', { token: tok }, { skipAuth: true }).catch(() => {});
+      }
+    }
+
+    async function submitPin(e) {
+      e.preventDefault();
+      const input = document.getElementById('pinInput');
+      const btn = document.getElementById('pinSubmitBtn');
+      const pinVal = (input.value || '').trim();
+      if (!pinVal) {
+        showPinError('請輸入 PIN 碼。');
+        return;
+      }
+
+      showPinError('', 0);
+      btn.disabled = true;
+      btn.innerText = '驗證中...';
+      input.disabled = true;
+
+      try {
+        const res = await apiPost('login', { pin: pinVal }, { skipAuth: true });
+        btn.disabled = false;
+        btn.innerText = '解鎖儀表板';
+        input.disabled = false;
+        input.value = '';
+
+        if (!res || !res.success || !res.token) {
+          const errMsg = (res && (res.error || res.message)) || '驗證失敗，請再試。';
+          const lockUntil = res && res.locked && res.lockUntil ? Number(res.lockUntil) : 0;
+          showPinError(errMsg, lockUntil);
+          if (!lockUntil) input.focus();
+          return;
+        }
+
+        setAuthToken(res.token);
+        setPinStatusNote('驗證成功，正在載入儀表板資料...');
+        await loadData({ unlockOnSuccess: true });
+      } catch (err) {
+        btn.disabled = false;
+        btn.innerText = '解鎖儀表板';
+        input.disabled = false;
+        showPinError('驗證連線失敗：' + (err && err.message ? err.message : String(err)));
+      }
+    }
+
     document.addEventListener("DOMContentLoaded", function() {
       document.getElementById('currentMonthLabel').innerText = currentMonthKey;
-      loadData();
-      initDefaultFolder();
       window.addEventListener('resize', () => {
-        if (globalData) renderSquarifiedTreemap(globalData.consolidatedAssets, globalData.summary.grandTotalHKD);
+        if (globalData && !document.getElementById('dashboardApp').classList.contains('hidden')) {
+          renderSquarifiedTreemap(globalData.consolidatedAssets, globalData.summary.grandTotalHKD);
+        }
       });
+
+      const savedToken = getAuthToken();
+      if (savedToken) {
+        setPinStatusNote('正在恢復登入狀態...');
+        document.getElementById('pinSubmitBtn').disabled = true;
+        document.getElementById('pinInput').disabled = true;
+        loadData({ unlockOnSuccess: true, isAutoRestore: true });
+      } else {
+        showPinGate('');
+      }
     });
 
     async function initDefaultFolder() {
+      if (!getAuthToken()) return;
       try {
-        const folder = await apiGet('getDefaultSpreadsheetFolder');
+        const folder = await apiPost('getDefaultSpreadsheetFolder');
+        if (isUnauthorizedResponse(folder)) {
+          handleUnauthorized(folder.error);
+          return;
+        }
         if (folder && folder.id) {
           document.getElementById('selectedFolderId').value = folder.id;
           document.getElementById('selectedFolderDisplay').innerText = folder.name;
@@ -604,22 +864,54 @@
       banner.classList.remove('hidden');
     }
 
-    async function loadData() {
+    async function loadData(options) {
+      const opts = options || {};
+      if (!getAuthToken()) {
+        handleUnauthorized('請先輸入 PIN 碼解鎖。');
+        return;
+      }
+
       document.getElementById('errorBanner').classList.add('hidden');
       document.getElementById('updateTime').innerText = "載入中...";
 
       try {
-        const res = await apiGet('getDashboardData');
-        if (!res || !res.success) {
-          showError(res ? res.error : "後端無回應");
-          document.getElementById('updateTime').innerText = "載入失敗";
+        const res = await apiPost('getDashboardData');
+        if (isUnauthorizedResponse(res)) {
+          handleUnauthorized(opts.isAutoRestore ? '登入已逾時，請重新輸入 PIN 碼。' : res.error);
           return;
         }
+        if (!res || !res.success) {
+          if (opts.unlockOnSuccess) {
+            document.getElementById('pinSubmitBtn').disabled = false;
+            document.getElementById('pinInput').disabled = false;
+            setPinStatusNote('');
+            showPinError(res ? res.error : "後端無回應");
+          } else {
+            showError(res ? res.error : "後端無回應");
+            document.getElementById('updateTime').innerText = "載入失敗";
+          }
+          return;
+        }
+
         globalData = res;
-        renderDashboard(res);
+        if (opts.unlockOnSuccess) {
+          showDashboardView();
+          initDefaultFolder();
+          requestAnimationFrame(() => renderDashboard(res));
+        } else {
+          renderDashboard(res);
+        }
       } catch (err) {
-        showError(err && err.message ? err.message : String(err));
-        document.getElementById('updateTime').innerText = "連線失敗";
+        const msg = err && err.message ? err.message : String(err);
+        if (opts.unlockOnSuccess) {
+          document.getElementById('pinSubmitBtn').disabled = false;
+          document.getElementById('pinInput').disabled = false;
+          setPinStatusNote('');
+          showPinError("載入失敗：" + msg);
+        } else {
+          showError(msg);
+          document.getElementById('updateTime').innerText = "連線失敗";
+        }
       }
     }
 
@@ -628,7 +920,7 @@
       document.getElementById('grandTotal').innerText = 'HK$ ' + Math.round(s.grandTotalHKD).toLocaleString();
       document.getElementById('investTotal').innerText = 'HK$ ' + Math.round(s.totalInvestHKD).toLocaleString();
       document.getElementById('cashFundTotal').innerText = 'HK$ ' + Math.round(s.totalCashFundHKD).toLocaleString();
-      
+
       const plElem = document.getElementById('unrealizedPL');
       plElem.innerText = (s.totalUnrealizedPLHKD >= 0 ? '+HK$ ' : '-HK$ ') + Math.abs(Math.round(s.totalUnrealizedPLHKD)).toLocaleString();
       plElem.className = s.totalUnrealizedPLHKD >= 0 ? "text-xl font-bold text-emerald-600 mt-2" : "text-xl font-bold text-rose-600 mt-2";
@@ -663,7 +955,7 @@
     function renderTables(data) {
       const monthOnly = document.getElementById('currentMonthOnly').checked;
       const investList = getActiveInvestList(monthOnly ? 'month' : 'all');
-      const cashList = monthOnly 
+      const cashList = monthOnly
         ? data.cashFundList.filter(item => String(item.date).startsWith(currentMonthKey))
         : data.cashFundList;
 
@@ -671,7 +963,7 @@
       document.getElementById('cashCount').innerText = cashList.length;
 
       const investTbody = document.getElementById('investTableBody');
-      investTbody.innerHTML = investList.length === 0 
+      investTbody.innerHTML = investList.length === 0
         ? `<tr><td colspan="11" class="text-center py-6 text-slate-400">暫無${monthOnly ? '當月' : ''}股票或 ETF 紀錄</td></tr>`
         : investList.map(item => `
           <tr class="hover:bg-slate-50 transition">
@@ -733,6 +1025,11 @@
     }
 
     async function navigateToFolder(folderId) {
+      if (!getAuthToken()) {
+        handleUnauthorized();
+        return;
+      }
+
       const container = document.getElementById('folderListContainer');
       container.innerHTML = `
         <div class="flex flex-col items-center justify-center h-full text-slate-400 py-8 gap-2">
@@ -742,7 +1039,11 @@
       `;
 
       try {
-        const res = await apiGet('getDriveFolderChildren', { folderId: folderId || 'root' });
+        const res = await apiPost('getDriveFolderChildren', { folderId: folderId || 'root' });
+        if (isUnauthorizedResponse(res)) {
+          handleUnauthorized(res.error);
+          return;
+        }
         if (!res || !res.success) {
           container.innerHTML = `<div class="p-4 text-xs text-rose-600 font-medium">讀取失敗: ${res ? res.error : '未知錯誤'}</div>`;
           return;
@@ -808,8 +1109,8 @@
      */
     function openExportModal(platform) {
       document.getElementById('exportPlatform').value = platform;
-      document.getElementById('exportModalTitle').innerText = (platform === 'yahoo') 
-        ? '🟣 匯出至 Yahoo Finance' 
+      document.getElementById('exportModalTitle').innerText = (platform === 'yahoo')
+        ? '🟣 匯出至 Yahoo Finance'
         : '🔵 匯出至 Google Finance';
       toggleDriveFolderOptions();
       document.getElementById('exportModal').classList.remove('hidden');
@@ -908,6 +1209,11 @@
         closeExportModal();
 
       } else if (destType === 'drive') {
+        if (!getAuthToken()) {
+          handleUnauthorized();
+          return;
+        }
+
         const targetFolderId = document.getElementById('selectedFolderId').value;
         const btn = document.getElementById('btnExecuteExport');
         btn.disabled = true;
@@ -923,6 +1229,10 @@
           btn.innerText = "確認匯出";
           closeExportModal();
 
+          if (isUnauthorizedResponse(res)) {
+            handleUnauthorized(res.error);
+            return;
+          }
           if (!res || !res.success) {
             alert("Google Drive 儲存失敗: " + (res ? res.error : "未知錯誤"));
             return;
@@ -1041,6 +1351,11 @@
 
     async function submitForm(e) {
       e.preventDefault();
+      if (!getAuthToken()) {
+        handleUnauthorized();
+        return;
+      }
+
       const submitBtn = document.getElementById('submitBtn');
       submitBtn.disabled = true;
       submitBtn.innerText = "提交中...";
@@ -1067,6 +1382,10 @@
         const res = await apiPost('saveTransaction', payload);
         submitBtn.disabled = false;
         submitBtn.innerText = "儲存紀錄";
+        if (isUnauthorizedResponse(res)) {
+          handleUnauthorized(res.error);
+          return;
+        }
         if (!res || !res.success) {
           alert("操作失敗: " + (res ? res.error : "未知錯誤"));
           return;
@@ -1082,10 +1401,18 @@
 
     async function confirmDelete(sheetName, rowIndex, assetName) {
       if (!confirm(`確定要刪除「${assetName}」的此筆紀錄嗎？\n此操作將同步移除試算表資料。`)) return;
+      if (!getAuthToken()) {
+        handleUnauthorized();
+        return;
+      }
 
       document.getElementById('updateTime').innerText = "正在刪除列...";
       try {
         const res = await apiPost('deleteTransaction', { sheetName, rowIndex });
+        if (isUnauthorizedResponse(res)) {
+          handleUnauthorized(res.error);
+          return;
+        }
         if (!res || !res.success) {
           alert("刪除失敗: " + (res ? res.error : "未知錯誤"));
           return;
