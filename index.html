@@ -10,7 +10,21 @@
   <title>個人資產管理儀表板 2026</title>
   <link rel="apple-touch-icon" sizes="180x180" href="/alvin-invest/apple-touch-icon.png?v=2">
   <link rel="icon" type="image/png" sizes="180x180" href="/alvin-invest/apple-touch-icon.png?v=2">
+  <script>
+    (function() {
+      try {
+        var saved = localStorage.getItem('invest_dashboard_theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (saved === 'dark' || (!saved && prefersDark)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (_) {}
+    })();
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     body {
@@ -72,12 +86,115 @@
     /* More menu */
     #moreMenuPanel { display: none; }
     #moreMenuPanel.open { display: block; }
+
+    /* Dark Mode Overrides (確保所有卡片、表格、輸入框、Modal 與 PIN 畫面清晰易讀) */
+    html.dark { color-scheme: dark; }
+    html.dark body { background-color: #0f172a !important; color: #e2e8f0 !important; }
+    html.dark #pinGate { background: linear-gradient(135deg, #020617 0%, #0f172a 55%, #1e1b4b 100%) !important; }
+    html.dark .bg-white { background-color: #1e293b !important; }
+    html.dark .bg-white\/95 { background-color: rgba(15, 23, 42, 0.95) !important; }
+    html.dark .bg-slate-50,
+    html.dark .bg-slate-50\/50,
+    html.dark .bg-slate-50\/70,
+    html.dark .bg-slate-50\/80,
+    html.dark .bg-gray-50,
+    html.dark .bg-gray-50\/70 { background-color: #0f172a !important; }
+    html.dark .bg-slate-100,
+    html.dark .bg-slate-100\/80,
+    html.dark .bg-gray-100 { background-color: #162033 !important; }
+    html.dark .bg-slate-200,
+    html.dark .bg-gray-200 { background-color: #334155 !important; }
+    html.dark .bg-indigo-50,
+    html.dark .bg-indigo-50\/50,
+    html.dark .bg-indigo-50\/70,
+    html.dark .bg-indigo-50\/80,
+    html.dark .bg-indigo-100 { background-color: rgba(99, 102, 241, 0.18) !important; }
+    html.dark .bg-emerald-50,
+    html.dark .bg-emerald-50\/70 { background-color: rgba(16, 185, 129, 0.18) !important; }
+    html.dark .bg-rose-50,
+    html.dark .bg-rose-50\/70 { background-color: rgba(244, 63, 94, 0.18) !important; }
+    html.dark .bg-amber-50,
+    html.dark .bg-amber-50\/70 { background-color: rgba(245, 158, 11, 0.18) !important; }
+    html.dark .bg-purple-50 { background-color: rgba(168, 85, 247, 0.18) !important; }
+    html.dark .bg-blue-50 { background-color: rgba(59, 130, 246, 0.18) !important; }
+    html.dark .text-slate-900 { color: #f8fafc !important; }
+    html.dark .text-slate-800 { color: #e2e8f0 !important; }
+    html.dark .text-slate-700 { color: #cbd5e1 !important; }
+    html.dark .text-slate-600 { color: #cbd5e1 !important; }
+    html.dark .text-slate-500 { color: #94a3b8 !important; }
+    html.dark .text-slate-400 { color: #94a3b8 !important; }
+    html.dark .text-indigo-700,
+    html.dark .text-indigo-800,
+    html.dark .text-indigo-900 { color: #c7d2fe !important; }
+    html.dark .text-indigo-500,
+    html.dark .text-indigo-600 { color: #818cf8 !important; }
+    html.dark .text-emerald-500,
+    html.dark .text-emerald-600,
+    html.dark .text-emerald-700,
+    html.dark .text-emerald-800 { color: #34d399 !important; }
+    html.dark .text-rose-500,
+    html.dark .text-rose-600,
+    html.dark .text-rose-700 { color: #fb7185 !important; }
+    html.dark .text-amber-700,
+    html.dark .text-amber-800 { color: #fbbf24 !important; }
+    html.dark .text-amber-900 { color: #fde68a !important; }
+    html.dark .text-blue-600 { color: #60a5fa !important; }
+    html.dark .border { border-color: #334155; }
+    html.dark .border-slate-100,
+    html.dark .border-slate-200,
+    html.dark .border-slate-200\/80,
+    html.dark .border-slate-300,
+    html.dark .border-gray-200,
+    html.dark .border-gray-300 { border-color: #334155 !important; }
+    html.dark .border-indigo-100,
+    html.dark .border-indigo-200 { border-color: rgba(129, 140, 248, 0.4) !important; }
+    html.dark .border-emerald-200 { border-color: rgba(52, 211, 153, 0.4) !important; }
+    html.dark .border-rose-200 { border-color: rgba(251, 113, 133, 0.4) !important; }
+    html.dark .border-amber-200 { border-color: rgba(251, 191, 36, 0.4) !important; }
+    html.dark .border-amber-300 { border-color: rgba(251, 191, 36, 0.55) !important; }
+    html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+    html.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) { border-color: #334155 !important; }
+    html.dark tr.hover\:bg-slate-50:hover,
+    html.dark .hover\:bg-slate-50:hover,
+    html.dark .hover\:bg-slate-100:hover,
+    html.dark .hover\:bg-slate-200:hover { background-color: rgba(51, 65, 85, 0.65) !important; }
+    html.dark .hover\:bg-purple-50:hover,
+    html.dark .hover\:bg-blue-50:hover,
+    html.dark .hover\:bg-indigo-50:hover,
+    html.dark .hover\:bg-indigo-50\/70:hover,
+    html.dark .hover\:bg-indigo-100:hover,
+    html.dark .hover\:bg-rose-50:hover { background-color: rgba(51, 65, 85, 0.75) !important; }
+    html.dark .hover\:border-indigo-200:hover { border-color: rgba(129, 140, 248, 0.55) !important; }
+    html.dark .hover\:text-slate-600:hover,
+    html.dark .hover\:text-slate-700:hover { color: #e2e8f0 !important; }
+    html.dark .hover\:text-indigo-800:hover,
+    html.dark .hover\:text-indigo-900:hover,
+    html.dark .group:hover .group-hover\:text-indigo-900,
+    html.dark .group:hover .group-hover\:text-indigo-600 { color: #c7d2fe !important; }
+    html.dark .hover\:text-rose-700:hover { color: #fda4af !important; }
+    html.dark .hover\:text-emerald-700:hover { color: #6ee7b7 !important; }
+    html.dark .focus\:bg-white:focus { background-color: #0f172a !important; }
+    html.dark input:not([type="radio"]):not([type="checkbox"]),
+    html.dark select,
+    html.dark textarea {
+      background-color: #0f172a !important;
+      color: #f8fafc !important;
+      border-color: #475569 !important;
+    }
+    html.dark option { background-color: #0f172a; color: #f8fafc; }
+    html.dark input::placeholder { color: #64748b !important; }
+    html.dark code { background-color: #0f172a !important; color: #c7d2fe !important; border-color: #475569 !important; }
+    html.dark .treemap-node { border-color: #0f172a !important; }
+    html.dark #treemapContainer { background-color: #0f172a !important; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen overflow-x-hidden">
 
   <!-- PIN 驗證閘（未解鎖前隱藏主儀表板，不顯示任何資產數據） -->
-  <div id="pinGate" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-100 via-slate-50 to-indigo-50 px-4 py-8">
+  <div id="pinGate" class="relative min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-100 via-slate-50 to-indigo-50 px-4 py-8">
+    <button type="button" id="pinThemeToggleBtn" onclick="toggleTheme()" title="切換深色／淺色模式" class="cursor-pointer fixed top-4 right-4 z-30 px-3 py-1.5 bg-white border border-slate-200 text-slate-700 text-xs font-bold rounded-xl shadow-sm hover:bg-slate-50 transition">
+      🌙 深色
+    </button>
     <div class="w-full max-w-sm bg-white rounded-3xl shadow-xl border border-slate-200/80 p-6 sm:p-8">
       <div class="text-center">
         <div class="mx-auto w-14 h-14 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-3xl shadow-sm">
@@ -117,7 +234,7 @@
       </form>
 
       <p class="mt-5 text-[11px] text-slate-400 text-center leading-relaxed">
-        連續輸入錯誤達 5 次將暫時鎖定 30 分鐘。<br>解鎖後登入狀態僅於本次瀏覽階段有效。
+        連續輸入錯誤達 5 次將暫時鎖定 30 分鐘。<br>解鎖後會記住此裝置，下次開啟毋須重複輸入 PIN；按「鎖定」可即時登出並忘記此裝置。
       </p>
     </div>
   </div>
@@ -161,7 +278,10 @@
           <button onclick="loadData()" class="hidden md:inline-flex cursor-pointer px-4 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg shadow transition items-center tap-target">
             重新整理
           </button>
-          <button onclick="lockDashboard()" title="立即鎖定儀表板" class="hidden md:inline-flex cursor-pointer px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-sm font-semibold rounded-lg shadow-sm transition items-center gap-1 tap-target">
+          <button type="button" id="desktopThemeToggleBtn" onclick="toggleTheme()" title="切換深色／淺色模式" class="hidden md:inline-flex cursor-pointer px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-sm font-semibold rounded-lg shadow-sm transition items-center gap-1 tap-target">
+            <span>🌙 深色</span>
+          </button>
+          <button onclick="lockDashboard()" title="立即鎖定並忘記此裝置" class="hidden md:inline-flex cursor-pointer px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-sm font-semibold rounded-lg shadow-sm transition items-center gap-1 tap-target">
             <span>🔒 鎖定</span>
           </button>
 
@@ -174,6 +294,7 @@
               <button type="button" onclick="openExportModal('yahoo'); closeMoreMenu();" class="cursor-pointer w-full text-left px-4 py-3 text-sm font-semibold text-slate-800 hover:bg-purple-50 border-b border-slate-100 tap-target">🟣 匯出 Yahoo Finance</button>
               <button type="button" onclick="openExportModal('google'); closeMoreMenu();" class="cursor-pointer w-full text-left px-4 py-3 text-sm font-semibold text-slate-800 hover:bg-blue-50 border-b border-slate-100 tap-target">🔵 匯出 Google Finance</button>
               <button type="button" onclick="loadData(); closeMoreMenu();" class="cursor-pointer w-full text-left px-4 py-3 text-sm font-semibold text-slate-800 hover:bg-indigo-50 border-b border-slate-100 tap-target">🔄 重新整理</button>
+              <button type="button" id="mobileThemeToggleBtn" onclick="toggleTheme(); closeMoreMenu();" class="cursor-pointer w-full text-left px-4 py-3 text-sm font-semibold text-slate-800 hover:bg-slate-50 border-b border-slate-100 tap-target">🌙 切換深色模式</button>
               <button type="button" onclick="lockDashboard(); closeMoreMenu();" class="cursor-pointer w-full text-left px-4 py-3 text-sm font-semibold text-rose-700 hover:bg-rose-50 tap-target">🔒 立即鎖定</button>
             </div>
           </div>
@@ -201,6 +322,47 @@
         </div>
       </section>
 
+      <!-- 即日盈虧（按股票／加密幣） -->
+      <section class="mt-5 md:mt-8 bg-white p-3 md:p-6 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 md:pb-4 border-b border-slate-100 gap-2">
+          <div>
+            <h2 class="text-sm md:text-lg font-black text-slate-900">📅 即日盈虧（按股票）</h2>
+            <p class="text-xs text-slate-500 mt-0.5">按代號合併現有持倉（含加密幣，已排除清倉標的），相對上一個交易日收市價計算</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span id="dailyPLQuoteMeta" class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 font-mono">報價時間：--</span>
+          </div>
+        </div>
+
+        <div id="dailyPLWarning" class="hidden mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-medium"></div>
+
+        <!-- Desktop Table -->
+        <div class="hidden md:block mt-4 overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-left border-collapse text-sm table-dense">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold text-xs">
+                <th class="py-2.5 px-4">代號</th>
+                <th class="py-2.5 px-4">名稱</th>
+                <th class="py-2.5 px-4 text-right">合計股數</th>
+                <th class="py-2.5 px-4 text-right">現價</th>
+                <th class="py-2.5 px-4 text-right">前收市</th>
+                <th class="py-2.5 px-4 text-right">即日盈虧 HK$</th>
+                <th class="py-2.5 px-4 text-right">即日盈虧 %</th>
+              </tr>
+            </thead>
+            <tbody id="dailyPLTableBody" class="divide-y divide-slate-100">
+              <tr><td colspan="7" class="text-center py-6 text-slate-400">正在載入即時報價...</td></tr>
+            </tbody>
+            <tfoot id="dailyPLTableFoot" class="bg-slate-50 border-t-2 border-slate-200 font-bold"></tfoot>
+          </table>
+        </div>
+
+        <!-- Mobile Cards -->
+        <div id="dailyPLMobileList" class="md:hidden mt-3 space-y-2.5">
+          <div class="text-center py-4 text-slate-400 text-xs">正在載入即時報價...</div>
+        </div>
+      </section>
+
       <!-- FINVIZ 風格等比 Treemap Heatmap -->
       <section class="mt-5 md:mt-8 bg-white p-3 md:p-6 rounded-2xl border border-slate-200 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-3">
@@ -211,7 +373,7 @@
             </div>
             <p class="text-xs text-slate-400 mt-0.5">格仔面積嚴格代表其佔總資產價值比例，顏色映射未實現回報率</p>
           </div>
-          <div class="flex items-center gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600">
             <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-600 inline-block"></span> ≥+15%</span>
             <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> +5~15%</span>
             <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-400 inline-block"></span> >0%</span>
@@ -230,15 +392,84 @@
       <section class="mt-5 md:mt-8 grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
         <div class="lg:col-span-2 bg-white p-3 md:p-6 rounded-2xl border border-slate-200 shadow-sm">
           <h2 class="text-base font-bold text-slate-800 mb-4">📈 歷史總資產趨勢 (來源：資產快照)</h2>
-          <div class="h-64 relative">
-            <canvas id="historyChart"></canvas>
+          <div class="h-64 relative w-full">
+            <canvas id="historyChart" class="block w-full h-full"></canvas>
+            <div id="historyChartEmpty" class="hidden absolute inset-0 flex items-center justify-center text-sm text-slate-400">
+              未有資產快照數據
+            </div>
           </div>
         </div>
         <div class="bg-white p-3 md:p-6 rounded-2xl border border-slate-200 shadow-sm">
           <h2 class="text-base font-bold text-slate-800 mb-4">🍰 資產類別佔比</h2>
-          <div class="h-64 relative flex items-center justify-center">
-            <canvas id="categoryChart"></canvas>
+          <div class="h-64 relative w-full">
+            <canvas id="categoryChart" class="block w-full h-full"></canvas>
+            <div id="categoryChartEmpty" class="hidden absolute inset-0 flex items-center justify-center text-sm text-slate-400">
+              未有資產類別數據
+            </div>
           </div>
+        </div>
+      </section>
+
+      <!-- 累計盈虧（按細項） -->
+      <section class="mt-5 md:mt-8 bg-white p-3 md:p-6 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 md:pb-4 border-b border-slate-100 gap-2">
+          <div>
+            <h2 class="text-sm md:text-lg font-black text-slate-900">📊 累計盈虧（按細項）</h2>
+            <p class="text-xs text-slate-500 mt-0.5">分列「股票 & 加密幣（按代號合併）」與「活期、定期 & 基金（盈虧已含已派利息）」，附分組小計及總計</p>
+          </div>
+        </div>
+
+        <!-- Desktop Table -->
+        <div class="hidden md:block mt-4 overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-left border-collapse text-sm table-dense">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold text-xs">
+                <th class="py-2.5 px-4">類別</th>
+                <th class="py-2.5 px-4">項目</th>
+                <th class="py-2.5 px-4">機構</th>
+                <th class="py-2.5 px-4 text-right">成本／存入 HK$</th>
+                <th class="py-2.5 px-4 text-right">現值 HK$</th>
+                <th class="py-2.5 px-4 text-right">累計盈虧 HK$</th>
+                <th class="py-2.5 px-4 text-right">累計盈虧 %</th>
+              </tr>
+            </thead>
+            <tbody id="cumulativePLTableBody" class="divide-y divide-slate-100">
+              <tr><td colspan="7" class="text-center py-6 text-slate-400">正在計算各細項累計盈虧...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Mobile Cards -->
+        <div id="cumulativePLMobileList" class="md:hidden mt-3 space-y-3">
+          <div class="text-center py-4 text-slate-400 text-xs">正在計算各細項累計盈虧...</div>
+        </div>
+      </section>
+
+      <!-- Statement 對帳（非股票類） -->
+      <section class="mt-5 md:mt-8 bg-white p-3 md:p-6 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between pb-3 md:pb-4 border-b border-slate-100 gap-3">
+          <div>
+            <h2 class="text-sm md:text-lg font-black text-slate-900">🧾 Statement 對帳（非股票類）</h2>
+            <p class="text-xs text-slate-500 mt-0.5">手動核對銀行存款、定期及基金結單（留空月份預設對上一個月）；只讀 Statement 資料夾，有差異並對到「活期定期基金」單行時會先列出建議清單，按確認先寫入</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="reconMonthInput" class="text-[11px] font-medium text-slate-500 whitespace-nowrap">月份</label>
+            <input type="month" id="reconMonthInput" title="可選月份（留空預設核對上一個月）" class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-800 focus:outline-none focus:border-indigo-500" />
+            <button type="button" id="runReconBtn" onclick="runManualStatementRecon()" class="cursor-pointer text-xs font-bold px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white shadow-sm transition">
+              🧾 核對 Statement
+            </button>
+            <span id="reconMonthBadge" class="hidden text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200"></span>
+            <a id="reconSheetLink" href="#" target="_blank" rel="noopener" class="hidden text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+              開啟對帳表 ↗
+            </a>
+            <button type="button" id="refreshReconBtn" onclick="refreshStatementRecon()" class="cursor-pointer text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 transition">
+              🔄 更新對帳狀態
+            </button>
+          </div>
+        </div>
+        <div id="reconActionNotice" class="hidden mt-3 p-3 rounded-xl border text-xs"></div>
+        <div id="statementReconContainer" class="mt-3 md:mt-4">
+          <div class="text-center py-5 text-slate-400 text-xs">正在讀取最近一次對帳紀錄...</div>
         </div>
       </section>
 
@@ -586,8 +817,50 @@
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyq4Pmo6FtpkohvCd8op8Gn73MKEXRdvyRmwbtuLCEgyR_X9aCZVjoPnC66mOAL2IFGOQ/exec';
 
     const AUTH_TOKEN_STORAGE_KEY = 'invest_dashboard_auth_token';
+    const DEVICE_TOKEN_STORAGE_KEY = 'invest_dashboard_device_token';
+    const THEME_STORAGE_KEY = 'invest_dashboard_theme';
     let authToken = '';
+    let deviceToken = '';
     let pinLockCountdownTimer = null;
+
+    function escapeHtml(str) {
+      return String(str === null || str === undefined ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function isDarkMode() {
+      return document.documentElement.classList.contains('dark');
+    }
+
+    function updateThemeButtons() {
+      const dark = isDarkMode();
+      const desktopBtn = document.getElementById('desktopThemeToggleBtn');
+      const mobileBtn = document.getElementById('mobileThemeToggleBtn');
+      const pinBtn = document.getElementById('pinThemeToggleBtn');
+      if (desktopBtn) desktopBtn.innerHTML = dark ? '<span>☀️ 淺色</span>' : '<span>🌙 深色</span>';
+      if (mobileBtn) mobileBtn.innerText = dark ? '☀️ 切換淺色模式' : '🌙 切換深色模式';
+      if (pinBtn) pinBtn.innerText = dark ? '☀️ 淺色' : '🌙 深色';
+    }
+
+    function applyTheme(theme, persist) {
+      const dark = theme === 'dark';
+      document.documentElement.classList.toggle('dark', dark);
+      if (persist) {
+        try { localStorage.setItem(THEME_STORAGE_KEY, dark ? 'dark' : 'light'); } catch (_) {}
+      }
+      updateThemeButtons();
+      if (globalData && globalData.charts && !document.getElementById('dashboardApp').classList.contains('hidden')) {
+        renderCharts(globalData.charts);
+      }
+    }
+
+    function toggleTheme() {
+      applyTheme(isDarkMode() ? 'light' : 'dark', true);
+    }
 
     function getAuthToken() {
       if (authToken) return authToken;
@@ -606,6 +879,27 @@
           sessionStorage.setItem(AUTH_TOKEN_STORAGE_KEY, authToken);
         } else {
           sessionStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
+        }
+      } catch (_) {}
+    }
+
+    function getDeviceToken() {
+      if (deviceToken) return deviceToken;
+      try {
+        deviceToken = localStorage.getItem(DEVICE_TOKEN_STORAGE_KEY) || '';
+      } catch (_) {
+        deviceToken = '';
+      }
+      return deviceToken;
+    }
+
+    function setDeviceToken(token) {
+      deviceToken = token || '';
+      try {
+        if (deviceToken) {
+          localStorage.setItem(DEVICE_TOKEN_STORAGE_KEY, deviceToken);
+        } else {
+          localStorage.removeItem(DEVICE_TOKEN_STORAGE_KEY);
         }
       } catch (_) {}
     }
@@ -724,6 +1018,33 @@
       document.getElementById('investTableBody').innerHTML = '';
       document.getElementById('cashTableBody').innerHTML = '';
       document.getElementById('treemapContainer').innerHTML = '';
+      const dBody = document.getElementById('dailyPLTableBody');
+      if (dBody) dBody.innerHTML = '';
+      const dFoot = document.getElementById('dailyPLTableFoot');
+      if (dFoot) dFoot.innerHTML = '';
+      const dMob = document.getElementById('dailyPLMobileList');
+      if (dMob) dMob.innerHTML = '';
+      const cBody = document.getElementById('cumulativePLTableBody');
+      if (cBody) cBody.innerHTML = '';
+      const cMob = document.getElementById('cumulativePLMobileList');
+      if (cMob) cMob.innerHTML = '';
+      const rCont = document.getElementById('statementReconContainer');
+      if (rCont) rCont.innerHTML = '';
+      isReconRunning = false;
+      isReconApplying = false;
+      reconDismissedKey = '';
+      setReconNotice('', '');
+      const rBtn = document.getElementById('runReconBtn');
+      if (rBtn) {
+        rBtn.disabled = false;
+        rBtn.innerText = '🧾 核對 Statement';
+      }
+      const rMonth = document.getElementById('reconMonthInput');
+      if (rMonth) rMonth.disabled = false;
+      const rBadge = document.getElementById('reconMonthBadge');
+      if (rBadge) rBadge.classList.add('hidden');
+      const rLink = document.getElementById('reconSheetLink');
+      if (rLink) rLink.classList.add('hidden');
       document.getElementById('selectedFolderId').value = '';
       document.getElementById('selectedFolderDisplay').innerText = '載入中...';
     }
@@ -758,19 +1079,67 @@
       return !!(res && (res.unauthorized === true || res.code === 401));
     }
 
-    function handleUnauthorized(msg) {
+    function handleUnauthorized(msg, opts) {
+      const options = opts || {};
       setAuthToken('');
+      if (!options.skipDeviceRetry && getDeviceToken()) {
+        resumeWithDeviceToken();
+        return;
+      }
       wipeSensitiveUI();
       showPinGate(msg || '登入已逾時或未授權，請重新輸入 PIN 碼。');
     }
 
+    async function resumeWithDeviceToken() {
+      const devTok = getDeviceToken();
+      if (!devTok) {
+        showPinGate('');
+        return;
+      }
+      setPinStatusNote('正在以已記住裝置自動登入...');
+      document.getElementById('pinSubmitBtn').disabled = true;
+      document.getElementById('pinInput').disabled = true;
+
+      try {
+        const res = await apiPost('resumeDevice', { deviceToken: devTok }, { skipAuth: true });
+        if (res && res.success && res.token) {
+          setAuthToken(res.token);
+          setPinStatusNote('裝置驗證成功，正在載入儀表板資料...');
+          await loadData({ unlockOnSuccess: true, isAutoRestore: true, skipDeviceRetry: true });
+          return;
+        }
+        if (res && res.locked) {
+          // 系統鎖定中：不刪除裝置 token，顯示鎖定倒數
+          wipeSensitiveUI();
+          showPinGate((res.error || res.message || '系統鎖定中，請稍後再試。'), Number(res.lockUntil || 0));
+          return;
+        }
+        // 只有伺服器明確回傳 invalidDeviceToken: true 先清走裝置 token
+        if (res && res.invalidDeviceToken === true) {
+          setDeviceToken('');
+          wipeSensitiveUI();
+          showPinGate('');
+          return;
+        }
+        // 其他錯誤（如系統忙碌中 Lock Timeout、暫時性錯誤）：保留 device token，只顯示 PIN 畫面與提示
+        wipeSensitiveUI();
+        showPinGate((res && (res.error || res.message)) || '系統暫時忙碌，未能自動登入，請稍後重試或輸入 PIN 碼。');
+      } catch (_) {
+        // 網絡或連線錯誤：保留 device token，不清除 localStorage
+        wipeSensitiveUI();
+        showPinGate('自動登入連線失敗，請稍後重試或輸入 PIN 碼。');
+      }
+    }
+
     function lockDashboard() {
       const tok = getAuthToken();
+      const devTok = getDeviceToken();
       setAuthToken('');
+      setDeviceToken('');
       wipeSensitiveUI();
       showPinGate('');
-      if (tok) {
-        apiPost('logout', { token: tok }, { skipAuth: true }).catch(() => {});
+      if (tok || devTok) {
+        apiPost('logout', { token: tok, deviceToken: devTok }, { skipAuth: true }).catch(() => {});
       }
     }
 
@@ -788,9 +1157,10 @@
       btn.disabled = true;
       btn.innerText = '驗證中...';
       input.disabled = true;
+      const existingDevTok = getDeviceToken();
 
       try {
-        const res = await apiPost('login', { pin: pinVal }, { skipAuth: true });
+        const res = await apiPost('login', { pin: pinVal, previousDeviceToken: existingDevTok }, { skipAuth: true });
         btn.disabled = false;
         btn.innerText = '解鎖儀表板';
         input.disabled = false;
@@ -805,8 +1175,11 @@
         }
 
         setAuthToken(res.token);
+        if (res.deviceToken) {
+          setDeviceToken(res.deviceToken);
+        }
         setPinStatusNote('驗證成功，正在載入儀表板資料...');
-        await loadData({ unlockOnSuccess: true });
+        await loadData({ unlockOnSuccess: true, skipDeviceRetry: true });
       } catch (err) {
         btn.disabled = false;
         btn.innerText = '解鎖儀表板';
@@ -816,6 +1189,19 @@
     }
 
     document.addEventListener("DOMContentLoaded", function() {
+      updateThemeButtons();
+      if (window.matchMedia) {
+        const mq = window.matchMedia('(prefers-color-scheme: dark)');
+        const onSchemeChange = (ev) => {
+          try {
+            if (!localStorage.getItem(THEME_STORAGE_KEY)) {
+              applyTheme(ev.matches ? 'dark' : 'light', false);
+            }
+          } catch (_) {}
+        };
+        if (mq.addEventListener) mq.addEventListener('change', onSchemeChange);
+      }
+
       document.getElementById('currentMonthLabel').innerText = currentMonthKey;
       window.addEventListener('resize', () => {
         if (globalData && !document.getElementById('dashboardApp').classList.contains('hidden')) {
@@ -829,6 +1215,8 @@
         document.getElementById('pinSubmitBtn').disabled = true;
         document.getElementById('pinInput').disabled = true;
         loadData({ unlockOnSuccess: true, isAutoRestore: true });
+      } else if (getDeviceToken()) {
+        resumeWithDeviceToken();
       } else {
         showPinGate('');
       }
@@ -877,7 +1265,7 @@
       try {
         const res = await apiPost('getDashboardData');
         if (isUnauthorizedResponse(res)) {
-          handleUnauthorized(opts.isAutoRestore ? '登入已逾時，請重新輸入 PIN 碼。' : res.error);
+          handleUnauthorized(opts.isAutoRestore ? '登入已逾時，請重新輸入 PIN 碼。' : res.error, { skipDeviceRetry: !!opts.skipDeviceRetry });
           return;
         }
         if (!res || !res.success) {
@@ -934,10 +1322,721 @@
         document.getElementById('auditCashCount').innerText = data.audit.cashFundCount;
       }
 
+      renderDailyPL(data.dailyPL);
       renderSquarifiedTreemap(data.consolidatedAssets, s.grandTotalHKD);
+      renderCumulativePL(data.cumulativePL);
+      renderStatementRecon(data.statementReconciliation);
       renderFactCheck(data.categorySummary, s.grandTotalHKD);
       renderCharts(data.charts);
       renderTables(data);
+    }
+
+    function fmtSignedHKD(val, decimals) {
+      if (val === null || val === undefined || isNaN(val)) return '—';
+      const d = decimals === undefined ? 0 : decimals;
+      const num = Number(val);
+      const threshold = d > 0 ? (0.5 / Math.pow(10, d)) : 0.5;
+      const sign = num <= -threshold ? '-' : '+';
+      const absNum = Math.abs(num) < threshold ? 0 : Math.abs(num);
+      const formatted = d > 0
+        ? absNum.toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d })
+        : Math.round(absNum).toLocaleString();
+      return `${sign}HK$ ${formatted}`;
+    }
+
+    function fmtSignedPct(val) {
+      if (val === null || val === undefined || isNaN(val)) return '—';
+      const sign = val >= 0 ? '+' : '';
+      return `${sign}${Number(val).toFixed(2)}%`;
+    }
+
+    function plColorClass(val) {
+      if (val === null || val === undefined || isNaN(val)) return 'text-slate-400';
+      return val >= 0 ? 'text-emerald-600' : 'text-rose-600';
+    }
+
+    function renderDailyPL(dailyPL) {
+      const tbody = document.getElementById('dailyPLTableBody');
+      const tfoot = document.getElementById('dailyPLTableFoot');
+      const mobile = document.getElementById('dailyPLMobileList');
+      const metaEl = document.getElementById('dailyPLQuoteMeta');
+      const warnEl = document.getElementById('dailyPLWarning');
+
+      if (!dailyPL || !Array.isArray(dailyPL.items) || dailyPL.items.length === 0) {
+        if (metaEl) metaEl.innerText = '報價時間：--';
+        if (warnEl) warnEl.classList.add('hidden');
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center py-6 text-slate-400">暫無現有股票或加密幣持倉</td></tr>';
+        tfoot.innerHTML = '';
+        mobile.innerHTML = '<div class="text-center py-4 text-slate-400 text-xs">暫無現有股票或加密幣持倉</div>';
+        return;
+      }
+
+      if (metaEl) {
+        metaEl.innerText = `報價時間：${dailyPL.quoteUpdatedAt || '--'}｜USD/HKD ${dailyPL.usdHkdRate || '--'}｜已取得 ${dailyPL.quotedCount}/${dailyPL.totalCount}`;
+      }
+
+      if (warnEl) {
+        if (dailyPL.quoteError) {
+          warnEl.innerText = `⚠️ 無法取得外部即時報價（${dailyPL.quoteError}），暫以「—」顯示，不影響其他資產數據。`;
+          warnEl.classList.remove('hidden');
+        } else if (dailyPL.quotedCount < dailyPL.totalCount) {
+          warnEl.innerText = `ℹ️ 部分標的（${dailyPL.totalCount - dailyPL.quotedCount} 隻）未能取得 Yahoo Finance 即日報價，已以「—」顯示。`;
+          warnEl.classList.remove('hidden');
+        } else {
+          warnEl.classList.add('hidden');
+        }
+      }
+
+      tbody.innerHTML = dailyPL.items.map(item => {
+        const isCrypto = String(item.category || '').indexOf('加密') !== -1;
+        const catBadge = isCrypto
+          ? '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 font-semibold">加密幣</span>'
+          : '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">' + escapeHtml(item.category) + '</span>';
+        const priceFmt = (p) => (p === null || p === undefined || isNaN(p)) ? '—' : `${escapeHtml(item.currency)} ${Number(p).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        const sharesFmt = Number(item.totalShares).toLocaleString(undefined, { maximumFractionDigits: 6 });
+
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-2.5 px-4 font-mono font-bold text-slate-900 whitespace-nowrap">${escapeHtml(item.symbol)}${catBadge}</td>
+            <td class="py-2.5 px-4 text-slate-700">${escapeHtml(item.name)}</td>
+            <td class="py-2.5 px-4 text-right font-mono text-slate-600">${sharesFmt}</td>
+            <td class="py-2.5 px-4 text-right font-mono font-medium text-slate-800">${priceFmt(item.currentPrice)}</td>
+            <td class="py-2.5 px-4 text-right font-mono text-slate-500">${priceFmt(item.previousClose)}</td>
+            <td class="py-2.5 px-4 text-right font-mono font-bold ${plColorClass(item.dailyPLHKD)}">${fmtSignedHKD(item.dailyPLHKD, 2)}</td>
+            <td class="py-2.5 px-4 text-right font-mono font-bold ${plColorClass(item.changePct)}">${fmtSignedPct(item.changePct)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      tfoot.innerHTML = `
+        <tr>
+          <td colspan="5" class="py-3 px-4 text-slate-900 text-xs md:text-sm">合計即日盈虧（已報價 ${dailyPL.quotedCount}/${dailyPL.totalCount} 隻）</td>
+          <td class="py-3 px-4 text-right font-mono text-sm ${plColorClass(dailyPL.totalDailyPLHKD)}">${fmtSignedHKD(dailyPL.totalDailyPLHKD, 2)}</td>
+          <td class="py-3 px-4 text-right font-mono text-sm ${plColorClass(dailyPL.totalDailyPct)}">${fmtSignedPct(dailyPL.totalDailyPct)}</td>
+        </tr>
+      `;
+
+      const mobileCards = dailyPL.items.map(item => {
+        const isCrypto = String(item.category || '').indexOf('加密') !== -1;
+        const badgeCls = isCrypto
+          ? 'bg-amber-50 text-amber-700 border border-amber-200'
+          : 'bg-slate-100 text-slate-600';
+        const sharesFmt = Number(item.totalShares).toLocaleString(undefined, { maximumFractionDigits: 6 });
+        const curStr = item.quoteAvailable ? Number(item.currentPrice).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—';
+        const prevStr = item.quoteAvailable ? Number(item.previousClose).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—';
+        return `
+          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-mono font-black text-sm text-slate-900">${escapeHtml(item.symbol)}</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded font-semibold ${badgeCls}">${escapeHtml(item.category)}</span>
+                </div>
+                <div class="text-xs text-slate-500 truncate mt-0.5">${escapeHtml(item.name)}</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="font-mono font-black text-sm ${plColorClass(item.dailyPLHKD)}">${fmtSignedHKD(item.dailyPLHKD, 2)}</div>
+                <div class="font-mono font-bold text-xs ${plColorClass(item.changePct)}">${fmtSignedPct(item.changePct)}</div>
+              </div>
+            </div>
+            <div class="mt-2 pt-2 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500 font-mono">
+              <span>股數: ${sharesFmt}</span>
+              <span>現價 ${curStr} / 前收 ${prevStr}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const mobileTotalCard = `
+        <div class="p-3.5 rounded-xl border-2 border-indigo-200 bg-indigo-50/70 flex items-center justify-between">
+          <div>
+            <div class="text-xs font-black text-slate-900">合計即日盈虧</div>
+            <div class="text-[11px] text-slate-500">已取得 ${dailyPL.quotedCount}/${dailyPL.totalCount} 隻報價</div>
+          </div>
+          <div class="text-right">
+            <div class="font-mono font-black text-base ${plColorClass(dailyPL.totalDailyPLHKD)}">${fmtSignedHKD(dailyPL.totalDailyPLHKD, 2)}</div>
+            <div class="font-mono font-bold text-xs ${plColorClass(dailyPL.totalDailyPct)}">${fmtSignedPct(dailyPL.totalDailyPct)}</div>
+          </div>
+        </div>
+      `;
+      mobile.innerHTML = mobileCards + mobileTotalCard;
+    }
+
+    function renderCumulativePL(cum) {
+      const tbody = document.getElementById('cumulativePLTableBody');
+      const mobile = document.getElementById('cumulativePLMobileList');
+
+      if (!cum) {
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center py-6 text-slate-400">暫無累計盈虧數據</td></tr>';
+        mobile.innerHTML = '<div class="text-center py-4 text-slate-400 text-xs">暫無累計盈虧數據</div>';
+        return;
+      }
+
+      const stocks = cum.stocks || [];
+      const cashFunds = cum.cashFunds || [];
+      const sSub = cum.stockSubtotal || { totalCostHKD: 0, hkdValue: 0, cumulativePL: 0, returnRateNum: 0, returnRate: '0.00%' };
+      const cSub = cum.cashSubtotal || { totalCostHKD: 0, hkdValue: 0, cumulativePL: 0, returnRateNum: 0, returnRate: '0.00%' };
+      const gTot = cum.grandTotal || { totalCostHKD: 0, hkdValue: 0, cumulativePL: 0, returnRateNum: 0, returnRate: '0.00%' };
+
+      function getCashDisplayLabel(item) {
+        if (item.displayName) return item.displayName;
+        const n = String(item.name || '').trim();
+        const inst = String(item.institution || '').trim();
+        const cat = String(item.category || '').trim();
+        const curr = String(item.currency || '').trim();
+        return n.toLowerCase() === inst.toLowerCase()
+          ? `${n} ${cat}（${curr}）`
+          : `${n}（${inst}・${cat}・${curr}）`;
+      }
+
+      let htmlRows = '';
+      htmlRows += `<tr class="bg-indigo-50/70"><td colspan="7" class="py-2 px-4 text-xs font-black text-indigo-800">📈 股票 & 加密幣（按代號合併，${stocks.length} 項）</td></tr>`;
+      htmlRows += stocks.map(item => {
+        const closedBadge = item.isClosed ? '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 font-semibold">已清倉</span>' : '';
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded text-xs bg-slate-100 text-slate-700 font-medium">${escapeHtml(item.category)}</span></td>
+            <td class="py-2.5 px-4 font-bold text-slate-900">${item.symbol ? escapeHtml(item.symbol) + ' - ' : ''}${escapeHtml(item.name)}${closedBadge}</td>
+            <td class="py-2.5 px-4 text-slate-500 text-xs">${escapeHtml(item.institution)}</td>
+            <td class="py-2.5 px-4 text-right font-mono text-slate-600">HK$ ${Math.round(item.totalCostHKD).toLocaleString()}</td>
+            <td class="py-2.5 px-4 text-right font-mono font-bold text-slate-900">HK$ ${Math.round(item.hkdValue).toLocaleString()}</td>
+            <td class="py-2.5 px-4 text-right font-mono font-bold ${plColorClass(item.cumulativePL)}">${fmtSignedHKD(item.cumulativePL, 2)}</td>
+            <td class="py-2.5 px-4 text-right font-mono font-bold ${plColorClass(item.cumulativePL)}">${escapeHtml(item.returnRate)}</td>
+          </tr>
+        `;
+      }).join('');
+      htmlRows += `
+        <tr class="bg-slate-50 font-bold border-t border-slate-200">
+          <td colspan="3" class="py-2.5 px-4 text-slate-800 text-xs">小計：股票 & 加密幣</td>
+          <td class="py-2.5 px-4 text-right font-mono text-slate-700">HK$ ${Math.round(sSub.totalCostHKD).toLocaleString()}</td>
+          <td class="py-2.5 px-4 text-right font-mono text-slate-900">HK$ ${Math.round(sSub.hkdValue).toLocaleString()}</td>
+          <td class="py-2.5 px-4 text-right font-mono ${plColorClass(sSub.cumulativePL)}">${fmtSignedHKD(sSub.cumulativePL, 2)}</td>
+          <td class="py-2.5 px-4 text-right font-mono ${plColorClass(sSub.cumulativePL)}">${escapeHtml(sSub.returnRate)}</td>
+        </tr>
+      `;
+
+      htmlRows += `<tr class="bg-emerald-50"><td colspan="7" class="py-2 px-4 text-xs font-black text-emerald-800">🏦 活期、定期 & 基金（逐項明細；帳面盈虧已計入利息，${cashFunds.length} 項）</td></tr>`;
+      htmlRows += cashFunds.map(item => {
+        const interestNote = item.interest > 0
+          ? `<div class="text-[10px] text-slate-400 font-normal">含息本利和 HK$ ${Number(item.principalAndInterest).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>`
+          : '';
+        const cashLabel = getCashDisplayLabel(item);
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded text-xs bg-emerald-50 text-emerald-700 font-medium">${escapeHtml(item.category)}</span></td>
+            <td class="py-2.5 px-4 font-bold text-slate-900">${escapeHtml(cashLabel)}</td>
+            <td class="py-2.5 px-4 text-slate-500 text-xs">${escapeHtml(item.institution)} · ${escapeHtml(item.currency)}</td>
+            <td class="py-2.5 px-4 text-right font-mono text-slate-600">HK$ ${Math.round(item.totalCostHKD).toLocaleString()}</td>
+            <td class="py-2.5 px-4 text-right font-mono font-bold text-slate-900">HK$ ${Math.round(item.hkdValue).toLocaleString()}${interestNote}</td>
+            <td class="py-2.5 px-4 text-right font-mono font-bold ${plColorClass(item.cumulativePL)}">${fmtSignedHKD(item.cumulativePL, 2)}</td>
+            <td class="py-2.5 px-4 text-right font-mono font-bold ${plColorClass(item.cumulativePL)}">${escapeHtml(item.returnRate)}</td>
+          </tr>
+        `;
+      }).join('');
+      htmlRows += `
+        <tr class="bg-slate-50 font-bold border-t border-slate-200">
+          <td colspan="3" class="py-2.5 px-4 text-slate-800 text-xs">小計：活期、定期 & 基金</td>
+          <td class="py-2.5 px-4 text-right font-mono text-slate-700">HK$ ${Math.round(cSub.totalCostHKD).toLocaleString()}</td>
+          <td class="py-2.5 px-4 text-right font-mono text-slate-900">HK$ ${Math.round(cSub.hkdValue).toLocaleString()}</td>
+          <td class="py-2.5 px-4 text-right font-mono ${plColorClass(cSub.cumulativePL)}">${fmtSignedHKD(cSub.cumulativePL, 2)}</td>
+          <td class="py-2.5 px-4 text-right font-mono ${plColorClass(cSub.cumulativePL)}">${escapeHtml(cSub.returnRate)}</td>
+        </tr>
+        <tr class="bg-slate-100 font-black border-t-2 border-slate-300">
+          <td colspan="3" class="py-3 px-4 text-slate-900 text-sm">總計（全資產細項）</td>
+          <td class="py-3 px-4 text-right font-mono text-slate-800">HK$ ${Math.round(gTot.totalCostHKD).toLocaleString()}</td>
+          <td class="py-3 px-4 text-right font-mono text-slate-900">HK$ ${Math.round(gTot.hkdValue).toLocaleString()}</td>
+          <td class="py-3 px-4 text-right font-mono ${plColorClass(gTot.cumulativePL)}">${fmtSignedHKD(gTot.cumulativePL, 2)}</td>
+          <td class="py-3 px-4 text-right font-mono ${plColorClass(gTot.cumulativePL)}">${escapeHtml(gTot.returnRate)}</td>
+        </tr>
+      `;
+      tbody.innerHTML = htmlRows;
+
+      // Mobile view
+      function buildMobCard(item, isCash) {
+        const title = isCash
+          ? escapeHtml(getCashDisplayLabel(item))
+          : `${item.symbol ? escapeHtml(item.symbol) + ' - ' : ''}${escapeHtml(item.name)}`;
+        const badge = isCash
+          ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-semibold">${escapeHtml(item.category)}</span>`
+          : `<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">${escapeHtml(item.category)}</span>${item.isClosed ? '<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 font-semibold">已清倉</span>' : ''}`;
+        const metaSub = isCash
+          ? `${escapeHtml(item.institution)} · ${escapeHtml(item.currency)}`
+          : escapeHtml(item.institution);
+        return `
+          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">${badge}<span class="text-[11px] text-slate-500">${metaSub}</span></div>
+                <div class="font-bold text-xs text-slate-900 mt-1 break-words">${title}</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="font-mono font-black text-sm ${plColorClass(item.cumulativePL)}">${fmtSignedHKD(item.cumulativePL, 2)}</div>
+                <div class="font-mono font-bold text-xs ${plColorClass(item.cumulativePL)}">${escapeHtml(item.returnRate)}</div>
+              </div>
+            </div>
+            <div class="mt-2 pt-2 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500 font-mono">
+              <span>成本 HK$ ${Math.round(item.totalCostHKD).toLocaleString()}</span>
+              <span>現值 HK$ ${Math.round(item.hkdValue).toLocaleString()}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      function buildMobSubCard(label, obj, highlight) {
+        const cls = highlight
+          ? 'border-2 border-indigo-200 bg-indigo-50/70'
+          : 'border border-slate-300 bg-slate-100';
+        return `
+          <div class="p-3 rounded-xl ${cls} flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-black text-slate-900">${label}</div>
+              <div class="text-[11px] text-slate-500 font-mono">成本 HK$ ${Math.round(obj.totalCostHKD).toLocaleString()}｜現值 HK$ ${Math.round(obj.hkdValue).toLocaleString()}</div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="font-mono font-black text-sm ${plColorClass(obj.cumulativePL)}">${fmtSignedHKD(obj.cumulativePL, 2)}</div>
+              <div class="font-mono font-bold text-xs ${plColorClass(obj.cumulativePL)}">${escapeHtml(obj.returnRate)}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      mobile.innerHTML =
+        `<div class="text-xs font-black text-indigo-700 pt-1">📈 股票 & 加密幣（${stocks.length} 項）</div>` +
+        stocks.map(i => buildMobCard(i, false)).join('') +
+        buildMobSubCard('小計：股票 & 加密幣', sSub, false) +
+        `<div class="text-xs font-black text-emerald-700 pt-2">🏦 活期、定期 & 基金（${cashFunds.length} 項）</div>` +
+        cashFunds.map(i => buildMobCard(i, true)).join('') +
+        buildMobSubCard('小計：活期、定期 & 基金', cSub, false) +
+        buildMobSubCard('總計（全資產細項）', gTot, true);
+    }
+
+    let isReconRunning = false;
+    let isReconApplying = false;
+    let reconDismissedKey = '';
+
+    function getReconKey(recon) {
+      if (!recon) return '';
+      return `${recon.monthKey || ''}|${recon.runAt || ''}`;
+    }
+
+    function setReconNotice(type, htmlMsg) {
+      const box = document.getElementById('reconActionNotice');
+      if (!box) return;
+      if (!htmlMsg) {
+        box.innerHTML = '';
+        box.className = 'hidden mt-3 p-3 rounded-xl border text-xs';
+        return;
+      }
+      let cls = 'mt-3 p-3 rounded-xl border text-xs ';
+      if (type === 'error') {
+        cls += 'bg-rose-50 border-rose-200 text-rose-700 font-medium';
+      } else if (type === 'success') {
+        cls += 'bg-emerald-50 border-emerald-200 text-emerald-800 font-medium';
+      } else {
+        cls += 'bg-indigo-50 border-indigo-200 text-indigo-800 font-medium';
+      }
+      box.className = cls;
+      box.innerHTML = htmlMsg;
+    }
+
+    function setReconRunningState(running, monthLabelText) {
+      isReconRunning = !!running;
+      const btn = document.getElementById('runReconBtn');
+      const monthInput = document.getElementById('reconMonthInput');
+      const confirmBtn = document.getElementById('confirmReconUpdateBtn');
+      const cancelBtn = document.getElementById('cancelReconUpdateBtn');
+      if (btn) {
+        btn.disabled = isReconRunning || isReconApplying;
+        btn.innerText = isReconRunning ? '⏳ 核對中...' : '🧾 核對 Statement';
+      }
+      if (monthInput) monthInput.disabled = isReconRunning || isReconApplying;
+      if (confirmBtn) confirmBtn.disabled = isReconRunning || isReconApplying;
+      if (cancelBtn) cancelBtn.disabled = isReconRunning || isReconApplying;
+      if (isReconRunning) {
+        const targetDesc = monthLabelText ? ` ${escapeHtml(monthLabelText)} ` : '上一個月';
+        setReconNotice('info', `⏳ 正在核對${targetDesc}嘅 Statement 結單並更新對帳表，可能需要數十秒，請勿重複點擊...`);
+      }
+    }
+
+    function setReconApplyingState(applying, count) {
+      isReconApplying = !!applying;
+      const btn = document.getElementById('runReconBtn');
+      const monthInput = document.getElementById('reconMonthInput');
+      const confirmBtn = document.getElementById('confirmReconUpdateBtn');
+      const cancelBtn = document.getElementById('cancelReconUpdateBtn');
+      if (btn) btn.disabled = isReconRunning || isReconApplying;
+      if (monthInput) monthInput.disabled = isReconRunning || isReconApplying;
+      if (cancelBtn) cancelBtn.disabled = isReconRunning || isReconApplying;
+      if (confirmBtn) {
+        confirmBtn.disabled = isReconRunning || isReconApplying;
+        confirmBtn.innerText = isReconApplying
+          ? '⏳ 寫入 Google Sheet 中...'
+          : `✅ 確認更新 Google Sheet（${count || 0} 項）`;
+      }
+      if (isReconApplying) {
+        setReconNotice('info', '⏳ 正在重新核對「活期定期基金」現值與公式並寫入已確認項目，請勿重複點擊...');
+      }
+    }
+
+    function renderStatementRecon(recon) {
+      const container = document.getElementById('statementReconContainer');
+      const monthBadge = document.getElementById('reconMonthBadge');
+      const sheetLink = document.getElementById('reconSheetLink');
+
+      if (!recon || !Array.isArray(recon.items)) {
+        if (monthBadge) monthBadge.classList.add('hidden');
+        if (sheetLink) sheetLink.classList.add('hidden');
+        container.innerHTML = `
+          <div class="p-5 rounded-xl bg-slate-50 border border-slate-200 text-center space-y-1.5">
+            <div class="text-sm font-bold text-slate-700">暫未有 Statement 對帳紀錄</div>
+            <div class="text-xs text-slate-500">可揀選月份（留空預設對上一個月）並點擊上方「核對 Statement」手動核對非股票類結單，對帳結果會寫入投資紀錄表同層嘅 Google Sheet。</div>
+          </div>
+        `;
+        return;
+      }
+
+      if (monthBadge) {
+        monthBadge.innerText = `結單月份：${recon.monthLabel || recon.monthKey || '--'}`;
+        monthBadge.classList.remove('hidden');
+      }
+      if (sheetLink) {
+        if (recon.resultFileUrl) {
+          sheetLink.href = recon.resultFileUrl;
+          sheetLink.classList.remove('hidden');
+        } else {
+          sheetLink.classList.add('hidden');
+        }
+      }
+
+      const c = recon.counts || {};
+      const allSuggestions = Array.isArray(recon.suggestedUpdates) ? recon.suggestedUpdates : [];
+      const pendingSuggestions = allSuggestions.filter(s => s && !s.applied);
+      const reconKey = getReconKey(recon);
+      const isDismissed = pendingSuggestions.length > 0 && reconDismissedKey === reconKey;
+
+      const statusPill = (status) => {
+        if (status === '相符') return '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">✅ 相符</span>';
+        if (status === '有差異') return '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">⚠️ 有差異</span>';
+        if (status === 'sheet 冇對應') return '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">🟡 sheet 冇對應</span>';
+        return '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200">🔒 ' + escapeHtml(status) + '</span>';
+      };
+
+      const updateStatusPill = (updStatus) => {
+        const txt = String(updStatus || '').trim();
+        if (!txt) return '<span class="text-slate-400">—</span>';
+        if (txt.startsWith('已更新')) {
+          return '<span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">' + escapeHtml(txt) + '</span>';
+        }
+        if (txt.startsWith('未確認')) {
+          return '<span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">' + escapeHtml(txt) + '</span>';
+        }
+        if (txt.startsWith('未能自動更新') || txt.startsWith('已跳過')) {
+          return '<span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">' + escapeHtml(txt) + '</span>';
+        }
+        return '<span class="inline-block px-2 py-0.5 rounded-md text-[11px] bg-slate-100 text-slate-600 border border-slate-200">' + escapeHtml(txt) + '</span>';
+      };
+
+      const fmtHKD2 = (v) => (v === null || v === undefined || isNaN(v)) ? '—' : 'HK$ ' + Number(v).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      const updSummaryHtml = recon.updateSummary ? `
+        <div class="mb-3 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex flex-wrap items-center justify-between gap-2">
+          <div class="font-bold">✅ 寫入摘要：已更新「活期定期基金」${recon.updateSummary.updatedCount || 0} 項${(recon.updateSummary.skippedCount || 0) > 0 ? `，跳過 ${recon.updateSummary.skippedCount} 項` : ''}</div>
+          <div class="font-mono text-[11px]">更新時間：${escapeHtml(recon.updateSummary.updatedAt || '--')}</div>
+        </div>
+      ` : '';
+
+      const summaryBar = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3 text-xs">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold border border-emerald-200">相符 ${c.matched || 0}</span>
+            <span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold border border-rose-200">有差異 ${c.diff || 0}</span>
+            <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 font-bold border border-amber-200">sheet 冇對應 ${c.unmapped || 0}</span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-bold border border-slate-200">未能讀取 ${c.unreadable || 0}</span>
+            ${pendingSuggestions.length > 0 ? `<span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-bold border border-indigo-200">建議更新 ${pendingSuggestions.length}</span>` : ''}
+            ${isDismissed ? `<button type="button" onclick="reopenReconSuggestions()" class="cursor-pointer px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold border border-amber-300 transition">📋 重新顯示建議更新 (${pendingSuggestions.length})</button>` : ''}
+          </div>
+          <span class="text-slate-500 font-mono">執行時間：${escapeHtml(recon.runAt || '--')}｜容差 HK$${recon.toleranceAbsHKD || 1} / ${recon.toleranceRelPct || 0.5}%</span>
+        </div>
+        ${updSummaryHtml}
+        ${recon.snapshotNote ? `<div class="mb-3 p-2.5 rounded-xl bg-indigo-50/70 border border-indigo-100 text-indigo-800 text-xs">${escapeHtml(recon.snapshotNote)}</div>` : ''}
+      `;
+
+      const suggestedUpdatesPanel = (pendingSuggestions.length > 0 && !isDismissed) ? `
+        <div id="reconSuggestedUpdatesPanel" class="mb-4 p-3 md:p-4 rounded-xl bg-amber-50/70 border border-amber-300 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs md:text-sm font-black text-amber-900">📝 建議更新「活期定期基金」（共 ${pendingSuggestions.length} 項）</h3>
+              <p class="text-[11px] text-amber-800 mt-0.5">只列出狀態「有差異」且精準對到單行嘅非股票項目；寫入會保留公式，絕唔會改動「投資紀錄表 2026」或「資產快照」。</p>
+            </div>
+            <span class="self-start sm:self-auto text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white border border-amber-200 text-amber-800 whitespace-nowrap">尚未寫入・須確認</span>
+          </div>
+
+          <div class="hidden md:block overflow-x-auto rounded-xl border border-amber-200 bg-white">
+            <table class="w-full text-left border-collapse text-xs table-dense">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
+                  <th class="py-2 px-3 whitespace-nowrap">Sheet 行號</th>
+                  <th class="py-2 px-3 whitespace-nowrap">機構</th>
+                  <th class="py-2 px-3">項目</th>
+                  <th class="py-2 px-3">Sheet 欄</th>
+                  <th class="py-2 px-3 text-right whitespace-nowrap">舊數</th>
+                  <th class="py-2 px-3 text-right whitespace-nowrap">結單期末數</th>
+                  <th class="py-2 px-3 text-right whitespace-nowrap">差額</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${pendingSuggestions.map(s => `
+                  <tr class="hover:bg-slate-50 transition">
+                    <td class="py-2 px-3 font-mono font-bold text-indigo-700 whitespace-nowrap">第 ${escapeHtml(String(s.rowIndex))} 行</td>
+                    <td class="py-2 px-3 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(s.source)}</td>
+                    <td class="py-2 px-3">
+                      <div class="font-semibold text-slate-800">${escapeHtml(s.accountName)}</div>
+                      <div class="text-[11px] text-slate-500">${escapeHtml(s.sheetLabel || '')}</div>
+                    </td>
+                    <td class="py-2 px-3">
+                      <div class="font-mono font-bold text-slate-800">${escapeHtml(s.colDisplay || s.targetA1 || '')}</div>
+                      ${s.writeSummary ? `<div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(s.writeSummary)}</div>` : ''}
+                    </td>
+                    <td class="py-2 px-3 text-right font-mono text-slate-700 whitespace-nowrap">${fmtHKD2(s.oldCompareHKD)}</td>
+                    <td class="py-2 px-3 text-right font-mono font-bold text-slate-900 whitespace-nowrap">${fmtHKD2(s.statementHKD)}</td>
+                    <td class="py-2 px-3 text-right font-mono font-bold whitespace-nowrap ${plColorClass(s.diffHKD)}">${fmtSignedHKD(s.diffHKD, 2)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="md:hidden space-y-2">
+            ${pendingSuggestions.map(s => `
+              <div class="p-3 rounded-xl border border-amber-200 bg-white space-y-1.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">第 ${escapeHtml(String(s.rowIndex))} 行</span>
+                      <span class="text-xs font-black text-slate-900">${escapeHtml(s.source)} · ${escapeHtml(s.accountName)}</span>
+                    </div>
+                    <div class="text-[11px] font-mono font-semibold text-slate-700 mt-1">欄：${escapeHtml(s.colDisplay || s.targetA1 || '')}</div>
+                  </div>
+                </div>
+                <div class="grid grid-cols-3 gap-1 pt-1.5 border-t border-slate-200 text-[11px] font-mono">
+                  <div><div class="text-slate-400">舊數</div><div class="text-slate-700">${fmtHKD2(s.oldCompareHKD)}</div></div>
+                  <div><div class="text-slate-400">結單期末數</div><div class="font-bold text-slate-900">${fmtHKD2(s.statementHKD)}</div></div>
+                  <div class="text-right"><div class="text-slate-400">差額</div><div class="font-bold ${plColorClass(s.diffHKD)}">${fmtSignedHKD(s.diffHKD, 2)}</div></div>
+                </div>
+                ${s.writeSummary ? `<div class="text-[10px] text-slate-500">${escapeHtml(s.writeSummary)}</div>` : ''}
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-amber-200">
+            <div class="text-[11px] text-amber-800">⚠️ 寫入前會即時覆核每行現值與公式；若期間曾手動修改會自動跳過並記錄喺對帳結果表。</div>
+            <div class="flex flex-wrap items-center justify-end gap-2 shrink-0">
+              <button type="button" id="cancelReconUpdateBtn" onclick="cancelReconSuggestions()" class="cursor-pointer text-xs font-bold px-3.5 py-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 disabled:opacity-50 disabled:cursor-not-allowed transition">
+                取消
+              </button>
+              <button type="button" id="confirmReconUpdateBtn" onclick="confirmApplyReconUpdates()" class="cursor-pointer text-xs font-bold px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm disabled:opacity-50 disabled:cursor-not-allowed transition">
+                ✅ 確認更新 Google Sheet（${pendingSuggestions.length} 項）
+              </button>
+            </div>
+          </div>
+        </div>
+      ` : '';
+
+      const desktopTable = `
+        <div class="hidden md:block overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-left border-collapse text-xs table-dense">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
+                <th class="py-2.5 px-3">機構</th>
+                <th class="py-2.5 px-3">Statement 項目</th>
+                <th class="py-2.5 px-3">對應 Sheet</th>
+                <th class="py-2.5 px-3 text-right">Statement 期末</th>
+                <th class="py-2.5 px-3 text-right">Sheet 現時</th>
+                <th class="py-2.5 px-3 text-right">差額 (HKD)</th>
+                <th class="py-2.5 px-3 text-center">狀態</th>
+                <th class="py-2.5 px-3">更新狀態</th>
+                <th class="py-2.5 px-3">備註</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${recon.items.map(it => `
+                <tr class="hover:bg-slate-50 transition">
+                  <td class="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(it.source)}</td>
+                  <td class="py-2.5 px-3 text-slate-800 font-medium">${escapeHtml(it.accountName)}</td>
+                  <td class="py-2.5 px-3 text-slate-500">${escapeHtml(it.sheetLabel || '—')}</td>
+                  <td class="py-2.5 px-3 text-right font-mono font-bold text-slate-900">${fmtHKD2(it.statementHKD)}</td>
+                  <td class="py-2.5 px-3 text-right font-mono text-slate-700">${fmtHKD2(it.sheetHKD)}</td>
+                  <td class="py-2.5 px-3 text-right font-mono font-bold ${plColorClass(it.diffHKD)}">${fmtSignedHKD(it.diffHKD, 2)}</td>
+                  <td class="py-2.5 px-3 text-center whitespace-nowrap">${statusPill(it.status)}</td>
+                  <td class="py-2.5 px-3">${updateStatusPill(it.updateStatus)}</td>
+                  <td class="py-2.5 px-3 text-slate-500">${escapeHtml(it.note || '')}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      const mobileCards = `
+        <div class="md:hidden space-y-2.5">
+          ${recon.items.map(it => `
+            <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-xs font-black text-slate-900">${escapeHtml(it.source)} · ${escapeHtml(it.accountName)}</div>
+                  <div class="text-[11px] text-slate-500 truncate">對應：${escapeHtml(it.sheetLabel || '—')}</div>
+                </div>
+                <div class="shrink-0">${statusPill(it.status)}</div>
+              </div>
+              <div class="grid grid-cols-3 gap-1 pt-1.5 border-t border-slate-200 text-[11px] font-mono">
+                <div><div class="text-slate-400">結單期末</div><div class="font-bold text-slate-900">${fmtHKD2(it.statementHKD)}</div></div>
+                <div><div class="text-slate-400">Sheet 現時</div><div class="text-slate-700">${fmtHKD2(it.sheetHKD)}</div></div>
+                <div class="text-right"><div class="text-slate-400">差額</div><div class="font-bold ${plColorClass(it.diffHKD)}">${fmtSignedHKD(it.diffHKD, 2)}</div></div>
+              </div>
+              ${it.updateStatus ? `<div class="pt-0.5">${updateStatusPill(it.updateStatus)}</div>` : ''}
+              ${it.note ? `<div class="text-[10px] text-slate-500">${escapeHtml(it.note)}</div>` : ''}
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      container.innerHTML = summaryBar + suggestedUpdatesPanel + desktopTable + mobileCards;
+    }
+
+    function cancelReconSuggestions() {
+      if (isReconApplying) return;
+      const recon = globalData && globalData.statementReconciliation;
+      if (!recon) return;
+      reconDismissedKey = getReconKey(recon);
+      renderStatementRecon(recon);
+      setReconNotice('info', '已取消今次建議更新，未對「活期定期基金」作出任何改動。如需再寫入可按「重新顯示建議更新」。');
+    }
+
+    function reopenReconSuggestions() {
+      const recon = globalData && globalData.statementReconciliation;
+      if (!recon) return;
+      reconDismissedKey = '';
+      setReconNotice('', '');
+      renderStatementRecon(recon);
+    }
+
+    async function confirmApplyReconUpdates() {
+      if (isReconApplying || isReconRunning) return;
+      if (!getAuthToken()) {
+        handleUnauthorized();
+        return;
+      }
+      const recon = globalData && globalData.statementReconciliation;
+      const pending = recon && Array.isArray(recon.suggestedUpdates)
+        ? recon.suggestedUpdates.filter(s => s && !s.applied)
+        : [];
+      if (pending.length === 0) {
+        setReconNotice('info', '目前沒有待確認的可更新項目。');
+        return;
+      }
+
+      const payload = {
+        monthKey: recon.monthKey || '',
+        runAt: recon.runAt || '',
+        suggestionIds: pending.map(s => s.suggestionId)
+      };
+
+      setReconApplyingState(true, pending.length);
+
+      try {
+        const res = await apiPost('applyStatementReconciliationUpdates', { payload });
+        setReconApplyingState(false, pending.length);
+        if (isUnauthorizedResponse(res)) {
+          setReconNotice('', '');
+          handleUnauthorized(res.error);
+          return;
+        }
+        if (!res || !res.success) {
+          const errMsg = (res && res.error) ? res.error : '寫入失敗，請稍後再試';
+          setReconNotice('error', '⚠️ 更新 Google Sheet 失敗：' + escapeHtml(errMsg));
+          showError('更新活期定期基金失敗：' + errMsg);
+          return;
+        }
+        const updatedRecon = res.reconciliation || recon;
+        reconDismissedKey = '';
+        if (globalData) globalData.statementReconciliation = updatedRecon;
+        renderStatementRecon(updatedRecon);
+        const linkHtml = updatedRecon && updatedRecon.resultFileUrl
+          ? `｜<a href="${escapeHtml(updatedRecon.resultFileUrl)}" target="_blank" rel="noopener" class="underline font-bold">檢視最新「${escapeHtml(updatedRecon.resultFileName || '對帳結果表')}」↗</a>`
+          : '';
+        const skippedPart = (res.skippedCount || 0) > 0 ? `，跳過 ${res.skippedCount} 項（詳見更新狀態）` : '';
+        setReconNotice('success', `✅ 已更新「活期定期基金」${res.updatedCount || 0} 項${skippedPart}，正在自動重新整理儀表板數據...${linkHtml}`);
+        loadData();
+      } catch (err) {
+        setReconApplyingState(false, pending.length);
+        const errMsg = err && err.message ? err.message : String(err);
+        setReconNotice('error', '⚠️ 更新 Google Sheet 失敗：' + escapeHtml(errMsg));
+        showError('更新活期定期基金失敗：' + errMsg);
+      }
+    }
+
+    async function runManualStatementRecon() {
+      if (isReconRunning || isReconApplying) return;
+      if (!getAuthToken()) {
+        handleUnauthorized();
+        return;
+      }
+      const monthInput = document.getElementById('reconMonthInput');
+      const rawMonth = monthInput ? String(monthInput.value || '').trim() : '';
+      const targetYYYYMM = rawMonth ? rawMonth.replace(/[^0-9]/g, '').slice(0, 6) : '';
+      setReconRunningState(true, rawMonth);
+
+      try {
+        const res = await apiPost('runStatementReconciliation', { targetYYYYMM });
+        setReconRunningState(false);
+        if (isUnauthorizedResponse(res)) {
+          setReconNotice('', '');
+          handleUnauthorized(res.error);
+          return;
+        }
+        if (!res || !res.success) {
+          const errMsg = (res && res.error) ? res.error : '對帳失敗，請稍後再試';
+          setReconNotice('error', '⚠️ 核對失敗：' + escapeHtml(errMsg));
+          showError('Statement 核對失敗：' + errMsg);
+          return;
+        }
+        const recon = res.reconciliation;
+        reconDismissedKey = '';
+        if (globalData) globalData.statementReconciliation = recon;
+        renderStatementRecon(recon);
+        const linkHtml = recon && recon.resultFileUrl
+          ? `｜<a href="${escapeHtml(recon.resultFileUrl)}" target="_blank" rel="noopener" class="underline font-bold">開啟「${escapeHtml(recon.resultFileName || '對帳結果表')}」↗</a>`
+          : '';
+        const diffCount = recon && recon.counts ? (recon.counts.diff || 0) : 0;
+        const sugCount = recon && Array.isArray(recon.suggestedUpdates) ? recon.suggestedUpdates.filter(s => s && !s.applied).length : 0;
+        const sugHint = sugCount > 0 ? `，下方列出 ${sugCount} 項建議更新（未確認前不會寫入）` : '';
+        setReconNotice('success', `✅ 已完成 ${escapeHtml((recon && recon.monthLabel) || rawMonth || '上一個月')} Statement 核對（有差異 ${diffCount} 項${sugHint}）${linkHtml}`);
+      } catch (err) {
+        setReconRunningState(false);
+        const errMsg = err && err.message ? err.message : String(err);
+        setReconNotice('error', '⚠️ 核對失敗：' + escapeHtml(errMsg));
+        showError('Statement 核對失敗：' + errMsg);
+      }
+    }
+
+    async function refreshStatementRecon() {
+      if (!getAuthToken()) {
+        handleUnauthorized();
+        return;
+      }
+      try {
+        const res = await apiPost('getStatementReconciliation');
+        if (isUnauthorizedResponse(res)) {
+          handleUnauthorized(res.error);
+          return;
+        }
+        if (res && res.success) {
+          if (globalData) globalData.statementReconciliation = res.reconciliation;
+          renderStatementRecon(res.reconciliation);
+        }
+      } catch (err) {
+        showError('讀取對帳狀態失敗：' + (err && err.message ? err.message : String(err)));
+      }
     }
 
     function toggleMonthFilter() {
@@ -1546,6 +2645,8 @@
       const isCash = (item.category === '活期' || item.category === '定期');
       const multiBadge = item.transactionCount > 1 ? `<span class="bg-black/20 text-[9px] px-1 py-0.2 rounded font-normal">${item.transactionCount}筆</span>` : '';
 
+      const retStr = String(item.returnRate || '');
+      const formattedRet = (retStr.startsWith('+') || retStr.startsWith('-')) ? retStr : ((r >= 0 ? '+' : '') + retStr);
       if (w < 48 || h < 38) {
         tile.innerHTML = `<div class="font-bold text-[10px] truncate leading-none">${item.symbol || item.name}</div>`;
       } else if (w < 90 || h < 65) {
@@ -1565,7 +2666,7 @@
           <div>
             <div class="text-xs font-bold leading-tight">HK$ ${Math.round(item.hkdValue).toLocaleString()}</div>
             <div class="text-[11px] font-semibold opacity-95 mt-0.5">
-              ${isCash ? (item.rateOrYield || '-') : (r >= 0 ? '+' : '') + item.returnRate}
+              ${isCash ? (item.rateOrYield || '-') : formattedRet}
             </div>
           </div>
         `;
@@ -1595,52 +2696,199 @@
       }).join('');
     }
 
+    function formatHkdAxisTick(val) {
+      const num = Number(val);
+      if (!Number.isFinite(num)) return '';
+      const sign = num < 0 ? '-' : '';
+      const abs = Math.abs(num);
+      if (abs >= 1000000) {
+        const millions = abs / 1000000;
+        const d2 = millions.toFixed(2);
+        const need3 = Math.abs(millions - Number(d2)) >= 0.0005;
+        return sign + 'HK$' + (need3 ? millions.toFixed(3) : d2) + 'M';
+      }
+      return sign + 'HK$' + Math.round(abs).toLocaleString();
+    }
+
     function renderCharts(charts) {
-      const hist = charts.snapshotHistory || [];
-      const ctxHist = document.getElementById('historyChart').getContext('2d');
-      if (chartInstances.hist) chartInstances.hist.destroy();
+      const safeCharts = charts || {};
+      const dark = isDarkMode();
+      const isCompact = window.innerWidth < 640;
+      const textColor = dark ? '#cbd5e1' : '#475569';
+      const gridColor = dark ? 'rgba(148, 163, 184, 0.16)' : 'rgba(148, 163, 184, 0.25)';
+      const lineColor = dark ? '#818cf8' : '#4f46e5';
+      const fillColor = dark ? 'rgba(129, 140, 248, 0.16)' : 'rgba(79, 70, 229, 0.08)';
+      const doughnutBorder = dark ? '#1e293b' : '#ffffff';
 
-      chartInstances.hist = new Chart(ctxHist, {
-        type: 'line',
-        data: {
-          labels: hist.length ? hist.map(h => h.date) : ['今日'],
-          datasets: [{
-            data: hist.length ? hist.map(h => h.total) : [0],
-            borderColor: '#4f46e5',
-            backgroundColor: 'rgba(79, 70, 229, 0.08)',
-            borderWidth: 2.5,
-            fill: true,
-            tension: 0.25
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: { y: { ticks: { callback: v => '$' + (v >= 1000 ? (v/1000).toFixed(0) + 'k' : v) } } }
-        }
-      });
+      // 1. 歷史總資產趨勢折線圖
+      const rawHist = Array.isArray(safeCharts.snapshotHistory) ? safeCharts.snapshotHistory : [];
+      const hist = rawHist
+        .map(h => ({
+          date: h && h.date !== undefined && h.date !== null ? String(h.date).trim() : '',
+          total: Number(h && h.total)
+        }))
+        .filter(h => h.date && Number.isFinite(h.total));
 
-      const catLabels = Object.keys(charts.categoryDistribution || {});
-      const catData = Object.values(charts.categoryDistribution || {});
-      const ctxCat = document.getElementById('categoryChart').getContext('2d');
-      if (chartInstances.cat) chartInstances.cat.destroy();
+      const histCanvas = document.getElementById('historyChart');
+      const histEmpty = document.getElementById('historyChartEmpty');
+      if (chartInstances.hist) {
+        chartInstances.hist.destroy();
+        chartInstances.hist = null;
+      }
 
-      chartInstances.cat = new Chart(ctxCat, {
-        type: 'doughnut',
-        data: {
-          labels: catLabels,
-          datasets: [{
-            data: catData,
-            backgroundColor: ['#4f46e5', '#10b981', '#06b6d4', '#f59e0b', '#8b5cf6', '#ec4899', '#64748b']
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { position: 'bottom', labels: { boxWidth: 10 } } }
-        }
-      });
+      if (hist.length === 0) {
+        if (histCanvas) histCanvas.classList.add('hidden');
+        if (histEmpty) histEmpty.classList.remove('hidden');
+      } else {
+        if (histCanvas) histCanvas.classList.remove('hidden');
+        if (histEmpty) histEmpty.classList.add('hidden');
+
+        const histLabels = hist.map(h => h.date);
+        const histValues = hist.map(h => h.total);
+        const minVal = Math.min(...histValues);
+        const maxVal = Math.max(...histValues);
+        const span = maxVal - minVal;
+        const pad = span > 0
+          ? Math.max(span * 0.12, Math.abs(maxVal) * 0.002)
+          : Math.max(Math.abs(maxVal) * 0.02, 1000);
+        const suggestedMin = minVal >= 0 ? Math.max(0, minVal - pad) : (minVal - pad);
+        const suggestedMax = maxVal + pad;
+
+        const ctxHist = histCanvas.getContext('2d');
+        chartInstances.hist = new Chart(ctxHist, {
+          type: 'line',
+          data: {
+            labels: histLabels,
+            datasets: [{
+              label: '總資產 (HKD)',
+              data: histValues,
+              borderColor: lineColor,
+              backgroundColor: fillColor,
+              borderWidth: 2.5,
+              pointRadius: histValues.length <= 20 ? 3 : 1.5,
+              pointHoverRadius: 5,
+              pointBackgroundColor: lineColor,
+              fill: true,
+              tension: 0.25
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  title: (items) => (items && items.length ? String(items[0].label || '') : ''),
+                  label: (ctx) => {
+                    const yVal = Number(ctx.parsed && ctx.parsed.y !== undefined ? ctx.parsed.y : 0);
+                    return ' 總資產：HK$ ' + Math.round(yVal).toLocaleString();
+                  }
+                }
+              }
+            },
+            scales: {
+              x: {
+                ticks: {
+                  color: textColor,
+                  autoSkip: true,
+                  autoSkipPadding: isCompact ? 14 : 18,
+                  maxTicksLimit: isCompact ? 4 : 8,
+                  maxRotation: 0,
+                  minRotation: 0,
+                  callback: function(value) {
+                    const rawLabel = this.getLabelForValue(value);
+                    if (isCompact && histLabels.length > 4 && /^\d{4}-\d{2}-\d{2}$/.test(rawLabel)) {
+                      return rawLabel.slice(5);
+                    }
+                    return rawLabel;
+                  }
+                },
+                grid: { color: gridColor }
+              },
+              y: {
+                beginAtZero: false,
+                suggestedMin: suggestedMin,
+                suggestedMax: suggestedMax,
+                ticks: {
+                  color: textColor,
+                  maxTicksLimit: 6,
+                  callback: v => formatHkdAxisTick(v)
+                },
+                grid: { color: gridColor }
+              }
+            }
+          }
+        });
+      }
+
+      // 2. 資產類別佔比圓環圖
+      const catEntries = Object.entries(safeCharts.categoryDistribution || {})
+        .map(([k, v]) => [String(k), Number(v)])
+        .filter(([k, v]) => k && Number.isFinite(v) && v > 0);
+
+      const catCanvas = document.getElementById('categoryChart');
+      const catEmpty = document.getElementById('categoryChartEmpty');
+      if (chartInstances.cat) {
+        chartInstances.cat.destroy();
+        chartInstances.cat = null;
+      }
+
+      if (catEntries.length === 0) {
+        if (catCanvas) catCanvas.classList.add('hidden');
+        if (catEmpty) catEmpty.classList.remove('hidden');
+      } else {
+        if (catCanvas) catCanvas.classList.remove('hidden');
+        if (catEmpty) catEmpty.classList.add('hidden');
+
+        const catLabels = catEntries.map(e => e[0]);
+        const catData = catEntries.map(e => e[1]);
+        const catTotal = catData.reduce((sum, n) => sum + n, 0);
+
+        const ctxCat = catCanvas.getContext('2d');
+        chartInstances.cat = new Chart(ctxCat, {
+          type: 'doughnut',
+          data: {
+            labels: catLabels,
+            datasets: [{
+              data: catData,
+              borderColor: doughnutBorder,
+              borderWidth: 2,
+              backgroundColor: ['#4f46e5', '#10b981', '#06b6d4', '#f59e0b', '#8b5cf6', '#ec4899', '#64748b']
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false,
+            cutout: '55%',
+            layout: {
+              padding: { top: 4, bottom: 4 }
+            },
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: {
+                  boxWidth: 10,
+                  padding: 10,
+                  color: textColor,
+                  font: { size: 11 }
+                }
+              },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => {
+                    const val = Number(ctx.parsed || 0);
+                    const pct = catTotal > 0 ? ((val / catTotal) * 100).toFixed(1) : '0.0';
+                    return ` ${ctx.label}：HK$ ${Math.round(val).toLocaleString()} (${pct}%)`;
+                  }
+                }
+              }
+            }
+          }
+        });
+      }
     }
 
     function switchTab(tabId) {
