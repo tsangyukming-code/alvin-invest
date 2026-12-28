@@ -28,9 +28,16 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
+    html {
+      font-size: 16px;
+      overflow-x: clip;
+    }
+    @media (max-width: 767px) {
+      html { font-size: 17px; }
+    }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      overflow-x: hidden;
+      overflow-x: clip;
       -webkit-tap-highlight-color: transparent;
     }
     .treemap-node {
@@ -50,10 +57,20 @@
       box-shadow: 0 14px 25px -4px rgba(0,0,0,0.4);
     }
     .page-shell {
-      padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+      padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px));
     }
     @media (min-width: 768px) {
       .page-shell { padding-bottom: 2rem; }
+    }
+    #mobileFabBar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      z-index: 40;
+      transform: translate3d(0, 0, 0);
+      -webkit-transform: translate3d(0, 0, 0);
     }
     #treemapContainer { height: 280px; }
     @media (min-width: 768px) {
@@ -65,22 +82,22 @@
       font-size: 16px;
     }
     @media (min-width: 768px) {
-      .form-control { font-size: 14px; }
+      .form-control { font-size: 15px; }
     }
     .modal-sheet {
       overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
     }
     .table-dense th, .table-dense td {
-      padding-top: 0.5rem;
-      padding-bottom: 0.5rem;
-      font-size: 0.75rem;
+      padding-top: 0.625rem;
+      padding-bottom: 0.625rem;
+      font-size: 0.875rem;
     }
     @media (min-width: 768px) {
       .table-dense th, .table-dense td {
         padding-top: 0.75rem;
         padding-bottom: 0.75rem;
-        font-size: 0.875rem;
+        font-size: 0.9375rem;
       }
     }
     #moreMenuPanel { display: none; }
@@ -185,10 +202,11 @@
     html.dark code { background-color: #0f172a !important; color: #c7d2fe !important; border-color: #475569 !important; }
     html.dark .treemap-node { border-color: #0f172a !important; }
     html.dark #treemapContainer { background-color: #0f172a !important; }
+    html.dark #mobileFabBar { background-color: #0f172a !important; border-color: #334155 !important; }
   </style>
-  <script type="module" crossorigin src="./assets/index-Wr8BJ2bA.js"></script>
+  <script type="module" crossorigin src="./assets/index-BMMifwhv.js"></script>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased min-h-screen overflow-x-hidden">
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen">
 
   <!-- Google 登入閘（未驗證前隱藏所有資產數據） -->
   <div id="authGate" class="relative min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-100 via-slate-50 to-indigo-50 px-4 py-8">
@@ -271,14 +289,14 @@
       <!-- 頁頭控制區 -->
       <header class="flex flex-col md:flex-row md:items-center justify-between pb-4 md:pb-6 border-b border-slate-200 gap-3 md:gap-4">
         <div class="min-w-0 flex-1">
-          <h1 class="text-xl md:text-3xl font-black text-slate-900 tracking-tight truncate">
+          <h1 class="text-2xl md:text-3xl font-black text-slate-900 tracking-tight truncate">
             <span class="md:hidden">資產儀表板</span>
             <span class="hidden md:inline">個人資產管理儀表板</span>
           </h1>
           <p class="text-xs md:text-sm text-slate-500 mt-1 hidden sm:block">資產總括熱力圖 • 即時報價與動態匯率 • 互動式資料夾選取</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-          <span id="updateTime" class="text-[11px] md:text-xs text-slate-500 bg-white border border-slate-200 px-2.5 md:px-3 py-1.5 rounded-lg shadow-sm">載入中...</span>
+          <span id="updateTime" class="text-xs md:text-sm text-slate-500 bg-white border border-slate-200 px-2.5 md:px-3 py-1.5 rounded-lg shadow-sm">載入中...</span>
 
           <div class="hidden md:inline-flex rounded-lg shadow-sm" role="group">
             <button type="button" onclick="window.appActions.openExportModal('yahoo')" title="匯出 Yahoo Finance 格式 CSV" class="cursor-pointer px-3 py-1.5 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-l-lg border-r border-purple-500 transition flex items-center gap-1">
@@ -303,7 +321,7 @@
           </button>
 
           <div class="relative md:hidden">
-            <button type="button" id="moreMenuBtn" onclick="window.appActions.toggleMoreMenu(event)" class="cursor-pointer tap-target inline-flex items-center justify-center px-3 py-2 bg-white border border-slate-200 rounded-lg shadow-sm text-slate-700 text-sm font-bold" aria-expanded="false" aria-haspopup="true">
+            <button type="button" id="moreMenuBtn" onclick="window.appActions.toggleMoreMenu(event)" class="cursor-pointer tap-target inline-flex items-center justify-center px-3.5 py-2 bg-white border border-slate-200 rounded-lg shadow-sm text-slate-700 text-sm font-bold" aria-expanded="false" aria-haspopup="true">
               ⋯ 更多
             </button>
             <div id="moreMenuPanel" class="absolute right-0 mt-2 w-56 bg-white border border-slate-200 rounded-xl shadow-xl z-40 overflow-hidden">
@@ -319,43 +337,43 @@
 
       <!-- 總覽 KPI 指標卡片 -->
       <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5 mt-4 md:mt-6">
-        <div class="bg-white p-3 md:p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <span class="text-[10px] md:text-xs font-semibold text-slate-400 uppercase tracking-wider">總資產淨值 (HKD)</span>
-          <div id="grandTotal" class="text-lg md:text-2xl font-black text-slate-900 mt-1.5 md:mt-2 break-all">HK$ --</div>
+        <div class="bg-white p-3.5 md:p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <span class="text-xs md:text-sm font-semibold text-slate-400 uppercase tracking-wider">總資產淨值 (HKD)</span>
+          <div id="grandTotal" class="text-2xl md:text-3xl font-black text-slate-900 mt-1.5 md:mt-2 break-all">HK$ --</div>
         </div>
-        <div class="bg-white p-3 md:p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <span class="text-xs font-semibold text-blue-600 uppercase tracking-wider">股票 & 加密資產</span>
-          <div id="investTotal" class="text-base md:text-xl font-bold text-slate-800 mt-1.5 md:mt-2 break-all">HK$ --</div>
+        <div class="bg-white p-3.5 md:p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <span class="text-xs md:text-sm font-semibold text-blue-600 uppercase tracking-wider">股票 & 加密資產</span>
+          <div id="investTotal" class="text-xl md:text-2xl font-bold text-slate-800 mt-1.5 md:mt-2 break-all">HK$ --</div>
         </div>
-        <div class="bg-white p-3 md:p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <span class="text-xs font-semibold text-emerald-600 uppercase tracking-wider">活期、定期 & 基金</span>
-          <div id="cashFundTotal" class="text-base md:text-xl font-bold text-slate-800 mt-1.5 md:mt-2 break-all">HK$ --</div>
+        <div class="bg-white p-3.5 md:p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <span class="text-xs md:text-sm font-semibold text-emerald-600 uppercase tracking-wider">活期、定期 & 基金</span>
+          <div id="cashFundTotal" class="text-xl md:text-2xl font-bold text-slate-800 mt-1.5 md:mt-2 break-all">HK$ --</div>
         </div>
-        <div class="bg-white p-3 md:p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">投資未實現盈虧</span>
-          <div id="unrealizedPL" class="text-base md:text-xl font-bold text-slate-800 mt-1.5 md:mt-2 break-all">HK$ --</div>
-          <div id="returnRate" class="text-xs text-slate-500 mt-0.5">總回報: --</div>
+        <div class="bg-white p-3.5 md:p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <span class="text-xs md:text-sm font-semibold text-slate-400 uppercase tracking-wider">投資未實現盈虧</span>
+          <div id="unrealizedPL" class="text-xl md:text-2xl font-bold text-slate-800 mt-1.5 md:mt-2 break-all">HK$ --</div>
+          <div id="returnRate" class="text-sm text-slate-500 mt-0.5">總回報: --</div>
         </div>
       </section>
 
       <!-- 即日盈虧 -->
-      <section class="mt-5 md:mt-8 bg-white p-3 md:p-6 rounded-2xl border border-slate-200 shadow-sm">
+      <section class="mt-5 md:mt-8 bg-white p-3.5 md:p-6 rounded-2xl border border-slate-200 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 md:pb-4 border-b border-slate-100 gap-2">
           <div>
-            <h2 class="text-sm md:text-lg font-black text-slate-900">📅 即日盈虧（按股票）</h2>
-            <p class="text-xs text-slate-500 mt-0.5">按代號合併現有持倉（含加密幣，已排除清倉標的），相對上一個交易日收市價計算</p>
+            <h2 class="text-base md:text-xl font-black text-slate-900">📅 即日盈虧（按股票）</h2>
+            <p class="text-sm text-slate-500 mt-0.5">按代號合併現有持倉（含加密幣，已排除清倉標的），相對上一個交易日收市價計算</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-2 text-xs md:text-sm">
             <span id="dailyPLQuoteMeta" class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 font-mono">報價時間：--</span>
           </div>
         </div>
 
-        <div id="dailyPLWarning" class="hidden mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-medium"></div>
+        <div id="dailyPLWarning" class="hidden mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-sm font-medium"></div>
 
         <div class="hidden md:block mt-4 overflow-x-auto rounded-xl border border-slate-200">
           <table class="w-full text-left border-collapse text-sm table-dense">
             <thead>
-              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold text-xs">
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold text-xs md:text-sm">
                 <th class="py-2.5 px-4">代號</th>
                 <th class="py-2.5 px-4">名稱</th>
                 <th class="py-2.5 px-4 text-right">合計股數</th>
@@ -373,21 +391,21 @@
         </div>
 
         <div id="dailyPLMobileList" class="md:hidden mt-3 space-y-2.5">
-          <div class="text-center py-4 text-slate-400 text-xs">正在載入即時報價...</div>
+          <div class="text-center py-4 text-slate-400 text-sm">正在載入即時報價...</div>
         </div>
       </section>
 
       <!-- Portfolio Treemap -->
-      <section class="mt-5 md:mt-8 bg-white p-3 md:p-6 rounded-2xl border border-slate-200 shadow-sm">
+      <section class="mt-5 md:mt-8 bg-white p-3.5 md:p-6 rounded-2xl border border-slate-200 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-3">
           <div>
-            <div class="flex items-center gap-2">
-              <h2 class="text-sm md:text-lg font-black text-slate-900">🔥 持倉熱力圖 <span class="hidden sm:inline">(Portfolio Treemap)</span></h2>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="text-base md:text-xl font-black text-slate-900">🔥 持倉熱力圖 <span class="hidden sm:inline">(Portfolio Treemap)</span></h2>
               <span class="text-xs px-2 py-0.5 bg-indigo-50 text-indigo-700 font-semibold rounded-full">已按標的總括合併</span>
             </div>
-            <p class="text-xs text-slate-400 mt-0.5">格仔面積嚴格代表其佔總資產價值比例，顏色映射未實現回報率</p>
+            <p class="text-sm text-slate-400 mt-0.5">格仔面積嚴格代表其佔總資產價值比例，顏色映射未實現回報率</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+          <div class="flex flex-wrap items-center gap-2 text-xs md:text-sm text-slate-600">
             <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-600 inline-block"></span> ≥+15%</span>
             <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> +5~15%</span>
             <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-400 inline-block"></span> >0%</span>
@@ -404,8 +422,8 @@
 
       <!-- 歷史走勢與類別圓餅圖 -->
       <section class="mt-5 md:mt-8 grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
-        <div class="lg:col-span-2 bg-white p-3 md:p-6 rounded-2xl border border-slate-200 shadow-sm">
-          <h2 class="text-base font-bold text-slate-800 mb-4">📈 歷史總資產趨勢 (來源：資產快照)</h2>
+        <div class="lg:col-span-2 bg-white p-3.5 md:p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <h2 class="text-base md:text-xl font-bold text-slate-800 mb-4">📈 歷史總資產趨勢 (來源：資產快照)</h2>
           <div class="h-64 relative w-full">
             <canvas id="historyChart" class="block w-full h-full"></canvas>
             <div id="historyChartEmpty" class="hidden absolute inset-0 flex items-center justify-center text-sm text-slate-400">
@@ -413,8 +431,8 @@
             </div>
           </div>
         </div>
-        <div class="bg-white p-3 md:p-6 rounded-2xl border border-slate-200 shadow-sm">
-          <h2 class="text-base font-bold text-slate-800 mb-4">🍰 資產類別佔比</h2>
+        <div class="bg-white p-3.5 md:p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <h2 class="text-base md:text-xl font-bold text-slate-800 mb-4">🍰 資產類別佔比</h2>
           <div class="h-64 relative w-full">
             <canvas id="categoryChart" class="block w-full h-full"></canvas>
             <div id="categoryChartEmpty" class="hidden absolute inset-0 flex items-center justify-center text-sm text-slate-400">
@@ -425,18 +443,18 @@
       </section>
 
       <!-- 累計盈虧（按細項） -->
-      <section class="mt-5 md:mt-8 bg-white p-3 md:p-6 rounded-2xl border border-slate-200 shadow-sm">
+      <section class="mt-5 md:mt-8 bg-white p-3.5 md:p-6 rounded-2xl border border-slate-200 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 md:pb-4 border-b border-slate-100 gap-2">
           <div>
-            <h2 class="text-sm md:text-lg font-black text-slate-900">📊 累計盈虧（按細項）</h2>
-            <p class="text-xs text-slate-500 mt-0.5">分列「股票 & 加密幣（按代號合併）」與「活期、定期 & 基金（盈虧已含已派利息）」，附分組小計及總計</p>
+            <h2 class="text-base md:text-xl font-black text-slate-900">📊 累計盈虧（按細項）</h2>
+            <p class="text-sm text-slate-500 mt-0.5">分列「股票 & 加密幣（按代號合併）」與「活期、定期 & 基金（盈虧已含已派利息）」，附分組小計及總計</p>
           </div>
         </div>
 
         <div class="hidden md:block mt-4 overflow-x-auto rounded-xl border border-slate-200">
           <table class="w-full text-left border-collapse text-sm table-dense">
             <thead>
-              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold text-xs">
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold text-xs md:text-sm">
                 <th class="py-2.5 px-4">類別</th>
                 <th class="py-2.5 px-4">項目</th>
                 <th class="py-2.5 px-4">機構</th>
@@ -453,47 +471,47 @@
         </div>
 
         <div id="cumulativePLMobileList" class="md:hidden mt-3 space-y-3">
-          <div class="text-center py-4 text-slate-400 text-xs">正在計算各細項累計盈虧...</div>
+          <div class="text-center py-4 text-slate-400 text-sm">正在計算各細項累計盈虧...</div>
         </div>
       </section>
 
       <!-- Statement 對帳（非股票類） -->
-      <section class="mt-5 md:mt-8 bg-white p-3 md:p-6 rounded-2xl border border-slate-200 shadow-sm">
+      <section class="mt-5 md:mt-8 bg-white p-3.5 md:p-6 rounded-2xl border border-slate-200 shadow-sm">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between pb-3 md:pb-4 border-b border-slate-100 gap-3">
           <div>
-            <h2 class="text-sm md:text-lg font-black text-slate-900">🧾 Statement 對帳（非股票類）</h2>
-            <p class="text-xs text-slate-500 mt-0.5">手動核對銀行存款、定期及基金結單（留空月份預設對上一個月）；只讀 Statement 資料夾，有差異並對到單行時會先列出建議清單，按確認先寫入</p>
+            <h2 class="text-base md:text-xl font-black text-slate-900">🧾 Statement 對帳（非股票類）</h2>
+            <p class="text-sm text-slate-500 mt-0.5">手動核對銀行存款、定期及基金結單（留空月份預設對上一個月）；只讀 Statement 資料夾，有差異並對到單行時會先列出建議清單，按確認先寫入</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <label for="reconMonthInput" class="text-[11px] font-medium text-slate-500 whitespace-nowrap">月份</label>
-            <input type="month" id="reconMonthInput" title="可選月份（留空預設核對上一個月）" class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-800 focus:outline-none focus:border-indigo-500" />
-            <input type="password" id="reconLbPasswordInput" autocomplete="off" placeholder="長橋 PDF 密碼（選填，唔儲存）" class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-800 focus:outline-none focus:border-indigo-500 w-48" />
-            <button type="button" id="runReconBtn" onclick="window.appActions.runManualStatementRecon()" class="cursor-pointer text-xs font-bold px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white shadow-sm transition">
+            <label for="reconMonthInput" class="text-sm font-medium text-slate-500 whitespace-nowrap">月份</label>
+            <input type="month" id="reconMonthInput" title="可選月份（留空預設核對上一個月）" class="text-sm px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-800 focus:outline-none focus:border-indigo-500" />
+            <input type="password" id="reconLbPasswordInput" autocomplete="off" placeholder="長橋 PDF 密碼（選填，唔儲存）" class="text-sm px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-800 focus:outline-none focus:border-indigo-500 w-52" />
+            <button type="button" id="runReconBtn" onclick="window.appActions.runManualStatementRecon()" class="cursor-pointer text-sm font-bold px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white shadow-sm transition">
               🧾 核對 Statement
             </button>
-            <span id="reconMonthBadge" class="hidden text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200"></span>
-            <a id="reconSheetLink" href="#" target="_blank" rel="noopener" class="hidden text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+            <span id="reconMonthBadge" class="hidden text-xs md:text-sm font-mono font-bold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200"></span>
+            <a id="reconSheetLink" href="#" target="_blank" rel="noopener" class="hidden text-sm font-bold px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
               開啟對帳表 ↗
             </a>
-            <button type="button" id="refreshReconBtn" onclick="window.appActions.refreshStatementRecon()" class="cursor-pointer text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 transition">
+            <button type="button" id="refreshReconBtn" onclick="window.appActions.refreshStatementRecon()" class="cursor-pointer text-sm font-semibold px-3 py-2 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 transition">
               🔄 更新對帳狀態
             </button>
           </div>
         </div>
-        <div id="reconActionNotice" class="hidden mt-3 p-3 rounded-xl border text-xs"></div>
+        <div id="reconActionNotice" class="hidden mt-3 p-3 rounded-xl border text-sm"></div>
         <div id="statementReconContainer" class="mt-3 md:mt-4">
-          <div class="text-center py-5 text-slate-400 text-xs">正在讀取最近一次對帳紀錄...</div>
+          <div class="text-center py-5 text-slate-400 text-sm">正在讀取最近一次對帳紀錄...</div>
         </div>
       </section>
 
       <!-- Fact Check -->
-      <section class="mt-8 bg-slate-100/80 p-6 rounded-2xl border border-slate-200">
+      <section class="mt-8 bg-slate-100/80 p-4 md:p-6 rounded-2xl border border-slate-200">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
           <div>
-            <h2 class="text-base font-black text-slate-900">🔍 數據核對 / Fact Check 明細表</h2>
-            <p class="text-xs text-slate-500 mt-0.5">點對點核對試算表數據，確認總資產無遺漏或重複計算</p>
+            <h2 class="text-base md:text-xl font-black text-slate-900">🔍 數據核對 / Fact Check 明細表</h2>
+            <p class="text-sm text-slate-500 mt-0.5">點對點核對試算表數據，確認總資產無遺漏或重複計算</p>
           </div>
-          <div class="flex items-center gap-2 text-xs font-mono">
+          <div class="flex flex-wrap items-center gap-2 text-xs md:text-sm font-mono">
             <span class="bg-white border px-3 py-1.5 rounded-lg shadow-sm">
               📈 投資表記錄: <b id="auditInvestSub">HK$ 0</b> (<span id="auditInvestCount">0</span> 筆)
             </span>
@@ -504,7 +522,7 @@
         </div>
 
         <div class="bg-white rounded-xl border border-slate-200 overflow-x-auto shadow-sm">
-          <table class="w-full text-left text-xs">
+          <table class="w-full text-left text-sm">
             <thead>
               <tr class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
                 <th class="py-2.5 px-4">資產類別</th>
@@ -525,18 +543,18 @@
       <!-- 表格導航與過濾控制 -->
       <div class="mt-10 flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-200 gap-4 pb-2">
         <nav class="flex space-x-6">
-          <button type="button" onclick="window.appActions.switchTab('tab-invest')" id="btn-invest" class="tab-btn pb-3 text-sm font-semibold text-indigo-600 border-b-2 border-indigo-600 flex items-center gap-1.5">
+          <button type="button" onclick="window.appActions.switchTab('tab-invest')" id="btn-invest" class="tab-btn pb-3 text-sm md:text-base font-semibold text-indigo-600 border-b-2 border-indigo-600 flex items-center gap-1.5">
             <span>📈 股票 & ETF (<span id="investCount">0</span>)</span>
-            <span class="text-[10px] bg-indigo-50 text-indigo-600 px-1.5 py-0.5 rounded font-normal">時間新至舊</span>
+            <span class="text-xs bg-indigo-50 text-indigo-600 px-1.5 py-0.5 rounded font-normal">時間新至舊</span>
           </button>
-          <button type="button" onclick="window.appActions.switchTab('tab-cash')" id="btn-cash" class="tab-btn pb-3 text-sm font-semibold text-slate-500 hover:text-slate-700">
+          <button type="button" onclick="window.appActions.switchTab('tab-cash')" id="btn-cash" class="tab-btn pb-3 text-sm md:text-base font-semibold text-slate-500 hover:text-slate-700">
             🏦 活期、定期 & 基金 (<span id="cashCount">0</span>)
           </button>
         </nav>
 
         <div class="flex items-center gap-2 pb-2 sm:pb-0">
-          <label class="text-xs font-semibold text-slate-600 flex items-center gap-1.5 cursor-pointer bg-white px-3 py-1.5 border border-slate-200 rounded-lg shadow-sm">
-            <input type="checkbox" id="currentMonthOnly" onchange="window.appActions.toggleMonthFilter()" class="rounded text-indigo-600 focus:ring-indigo-500 w-4 h-4">
+          <label class="text-sm md:text-base font-semibold text-slate-600 flex items-center gap-2 cursor-pointer bg-white px-3.5 py-2 border border-slate-200 rounded-lg shadow-sm">
+            <input type="checkbox" id="currentMonthOnly" checked onchange="window.appActions.toggleMonthFilter()" class="rounded text-indigo-600 focus:ring-indigo-500 w-5 h-5">
             <span>只顯示當月交易 (<span id="currentMonthLabel"></span>)</span>
           </label>
         </div>
@@ -712,15 +730,6 @@
       </div>
     </div>
 
-    <!-- Mobile sticky FAB -->
-    <div id="mobileFabBar" class="md:hidden fixed inset-x-0 bottom-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 shadow-[0_-8px_24px_rgba(15,23,42,0.08)]" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
-      <div class="max-w-7xl mx-auto px-4 py-3">
-        <button type="button" onclick="window.appActions.openModal('create')" class="cursor-pointer tap-target w-full inline-flex items-center justify-center gap-2 px-4 py-3.5 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-base font-bold rounded-2xl shadow-lg transition">
-          ➕ 新增交易
-        </button>
-      </div>
-    </div>
-
     <!-- CRUD 交易對話框 -->
     <div id="crudModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-stretch md:items-center justify-center p-0 md:p-4 overflow-hidden">
       <div class="bg-white md:rounded-2xl w-full md:max-w-lg h-[100dvh] md:h-auto md:max-h-[92vh] shadow-2xl border-0 md:border border-slate-100 flex flex-col modal-sheet">
@@ -821,6 +830,15 @@
           </div>
         </form>
       </div>
+    </div>
+  </div>
+
+  <!-- Mobile sticky FAB (direct child of body for stable iOS fixed positioning) -->
+  <div id="mobileFabBar" class="hidden md:hidden bg-white border-t border-slate-200 shadow-[0_-8px_24px_rgba(15,23,42,0.08)]" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
+    <div class="max-w-7xl mx-auto px-4 py-3">
+      <button type="button" onclick="window.appActions.openModal('create')" class="cursor-pointer tap-target w-full inline-flex items-center justify-center gap-2 px-4 py-3.5 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-base font-bold rounded-2xl shadow-lg transition">
+        ➕ 新增交易
+      </button>
     </div>
   </div>
 
