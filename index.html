@@ -3,7 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="投資紀錄表">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0f172a">
+  <link rel="manifest" href="./manifest.json?v=3">
   <title>個人資產管理儀表板</title>
   <link rel="apple-touch-icon" sizes="180x180" href="./stock-icon.png?v=3">
   <link rel="icon" type="image/png" sizes="180x180" href="./stock-icon.png?v=3">
@@ -201,7 +206,7 @@
     html.dark #treemapContainer { background-color: #0f172a !important; }
     html.dark #mobileFabBar { background-color: #0f172a !important; border-color: #334155 !important; }
   </style>
-  <script type="module" crossorigin src="./assets/index-4z-zydaI.js"></script>
+  <script type="module" crossorigin src="./assets/index-BkYD91i-.js"></script>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen">
 
@@ -224,7 +229,7 @@
       <div id="authErrorBox" role="alert" class="hidden mt-4 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs sm:text-sm font-semibold leading-relaxed"></div>
 
       <div id="authStandaloneNotice" class="hidden mt-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold leading-relaxed">
-        ⚠️ 偵測到你正用 iPhone「主畫面獨立模式（網頁 App）」開啟，iOS 會阻擋 Google 登入狀態（missing initial state）。請按下方「在瀏覽器（Safari）開啟並登入 ↗」，之後刪除舊圖示，喺 Safari 重新「加入主畫面」時記得<b>熄咗「以網頁 App 開啟」</b>即可永久解決。
+        💡 你正使用全螢幕 App 模式。首次登入需經 Safari 完成 Google 驗證；登入後就會長期記住帳戶，以後可直接全螢幕使用。
       </div>
 
       <div class="mt-6 space-y-3">
